@@ -1,0 +1,38 @@
+/* The API check page: js/pages/StatusPage.js */
+
+.status-table td:first-child {
+  width: 64px;
+}
+
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.status-summary .status-pill[data-complete="true"] {
+  background: #dff3e6;
+  color: var(--success);
+}
+
+.status-answer strong {
+  display: block;
+  font-weight: 600;
+}
+
+.status-answer small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.status-table tr[data-passed="true"] .status-answer strong {
+  color: var(--success);
+}
+
+.status-table tr[data-state="done"][data-passed="false"] .status-answer strong {
+  color: #c0392b;
+}

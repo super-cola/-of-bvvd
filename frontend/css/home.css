@@ -1,0 +1,382 @@
+/* The home page: js/pages/HomePage.js */
+
+/* The banner has the same pink as the photos: the cup seems to stand on it. */
+.promo-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 24px;
+  margin: 24px var(--gutter) 0;
+  overflow: hidden;
+  border-radius: 40px;
+  padding: 48px clamp(28px, 5vw, 72px) 56px;
+  background: var(--blush);
+  color: var(--pearl);
+}
+
+.promo-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.promo-copy h1 {
+  max-width: 13ch;
+  text-wrap: balance;
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5.6vw, 76px);
+  font-weight: 650;
+  line-height: .98;
+  letter-spacing: -.025em;
+}
+
+.promo-copy p {
+  max-width: 38ch;
+  margin: 0 0 28px;
+  color: #5a3d48;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.promo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.button-sun,
+.button-ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  border-radius: 999px;
+  padding: 0 28px;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.button-sun {
+  background: var(--sun);
+  color: var(--pearl);
+  box-shadow: 0 5px 0 var(--sun-dark);
+}
+
+.button-sun:hover {
+  transform: translateY(-1px);
+}
+
+.button-sun:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--sun-dark);
+}
+
+.button-ghost {
+  border: 2px solid rgba(59, 36, 48, .25);
+  color: var(--pearl);
+}
+
+.button-ghost:hover {
+  border-color: var(--pearl);
+}
+
+.promo-visual {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 330px);
+  margin: 0;
+}
+
+.promo-photo {
+  display: block;
+  aspect-ratio: 307 / 395;
+}
+
+/* The edges of the photo fade into the pink of the banner. */
+.promo-photo img,
+.promo-photo .drink-image-missing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 70%, transparent 100%);
+}
+
+.promo-visual figcaption {
+  margin-top: -6px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.promo-visual figcaption strong {
+  font-weight: 600;
+}
+
+/* The price: a big tapioca pearl with a little face. */
+.price-sticker {
+  position: absolute;
+  top: 18%;
+  right: -14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #7a5263 0, #4a2d3b 38%, #2a1720 100%);
+  color: white;
+  text-align: center;
+  line-height: 1;
+  box-shadow: 0 10px 22px rgba(59, 36, 48, .3);
+  transform: rotate(8deg);
+}
+
+.price-sticker strong {
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-sticker small {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, .75);
+  font-size: 12px;
+}
+
+.pearl-face {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  height: 16px;
+  margin-bottom: 4px;
+}
+
+.pearl-face i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+}
+
+.pearl-face::after {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 9px;
+  height: 5px;
+  border: 2px solid white;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  transform: translateX(-50%);
+  content: "";
+}
+
+/* The little pearls at the bottom of the banner. They fall once when the page opens. */
+.promo-pearls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  pointer-events: none;
+}
+
+.promo-pearls i {
+  position: absolute;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6e4757 0, #3b2430 45%, #22131b 100%);
+  animation: pearl-fall .9s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+.promo-pearls i:nth-child(1) {
+  left: 6%;
+  animation-delay: .05s;
+}
+
+.promo-pearls i:nth-child(2) {
+  left: 10%;
+  width: 20px;
+  height: 20px;
+  animation-delay: .2s;
+}
+
+.promo-pearls i:nth-child(3) {
+  left: 14%;
+  animation-delay: .12s;
+}
+
+.promo-pearls i:nth-child(4) {
+  left: 52%;
+  width: 22px;
+  height: 22px;
+  animation-delay: .3s;
+}
+
+.promo-pearls i:nth-child(5) {
+  left: 56%;
+  animation-delay: .08s;
+}
+
+.promo-pearls i:nth-child(6) {
+  left: 84%;
+  width: 20px;
+  height: 20px;
+  animation-delay: .25s;
+}
+
+.promo-pearls i:nth-child(7) {
+  left: 88%;
+  animation-delay: .15s;
+}
+
+.promo-pearls i:nth-child(8) {
+  left: 92%;
+  width: 24px;
+  height: 24px;
+  animation-delay: .35s;
+}
+
+.promo-pearls i:nth-child(9) {
+  left: 17.5%;
+  width: 18px;
+  height: 18px;
+  animation-delay: .4s;
+}
+
+@keyframes pearl-fall {
+  from {
+    transform: translateY(-420px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+.home-error {
+  padding: 16px var(--gutter) 0;
+}
+
+.perks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px var(--gutter) 0;
+}
+
+.perk {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.perk strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.perk small {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.perk-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.perk-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.8;
+}
+
+a.perk:hover strong {
+  color: var(--brand-dark);
+}
+
+.home-drinks {
+  padding: 44px var(--gutter) 40px;
+}
+
+.home-drinks-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.home-drinks-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
+
+/* Tablets and small screens */
+@media (max-width: 860px) {
+  .promo-banner {
+    grid-template-columns: 1fr;
+    padding-top: 40px;
+    text-align: center;
+  }
+
+  .promo-copy h1,
+  .promo-copy p {
+    margin-inline: auto;
+  }
+
+  .promo-actions {
+    justify-content: center;
+  }
+
+  .promo-visual {
+    width: min(100%, 280px);
+  }
+
+  .perks {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+  .promo-banner {
+    margin: 16px 12px 0;
+    border-radius: 32px;
+    padding: 32px 20px 52px;
+  }
+
+  .price-sticker {
+    right: -6px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .price-sticker strong {
+    font-size: 20px;
+  }
+}

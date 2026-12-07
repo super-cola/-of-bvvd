@@ -1,0 +1,53 @@
+/* START HERE: the colors and the font of the shop.
+   Change a value, save, reload the page (F5). Every page follows.
+   A color is #rrggbb. Search "color picker" in your browser to choose one. */
+
+/* The font: Fredoka, a round font. The file is in fonts/, so it works without internet.
+   License: fonts/OFL.txt */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* The main colors */
+  --brand: #7a5ad8;       /* taro purple: buttons, links, selected choices */
+  --brand-dark: #5b3fb8;  /* the shadow under the purple buttons, small titles */
+  --brand-soft: #f0eaff;  /* light purple backgrounds */
+  --sun: #ffc94d;         /* mango yellow: the big button of the home page, the cart counter */
+  --sun-dark: #e0a526;    /* the shadow under the yellow button */
+  --blush: #f1c8be;       /* the pink of the drink photos: the home banner, behind the photos */
+  --pearl: #3b2430;       /* tapioca brown: the price pearl and the little pearls */
+
+  /* The page */
+  --canvas: #fff7f4;      /* the background of the page */
+  --paper: #ffffff;       /* the cards, the dialogs, the receipt */
+  --line: #f0dcd6;        /* the borders */
+  --line-soft: #f7ebe7;   /* the lines between the rows of a table */
+
+  /* The text */
+  --ink: #3b2430;         /* the text */
+  --ink-soft: #6b5560;    /* the small texts */
+  --ink-muted: #8a7680;   /* the texts that matter less */
+
+  /* The messages */
+  --success: #2f7d4f;
+  --error-bg: #fff0f0;
+  --error-ink: #8a1c1c;
+
+  /* The shapes */
+  --radius: 24px;                                 /* the round corners of the cards */
+  --shadow: 0 10px 24px rgba(59, 36, 48, .08);    /* the soft shadow under the cards */
+  --gutter: clamp(16px, 4.5vw, 56px);             /* the space on the left and the right of the page */
+
+  /* The fonts */
+  --font-display: "Fredoka", ui-rounded, "Arial Rounded MT Bold", sans-serif;
+  --font-body: "Fredoka", ui-rounded, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  font-family: var(--font-body);
+}
