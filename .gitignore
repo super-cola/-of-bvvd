@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local files supplied by the course
+/docker-compose.yml
+/init.sql
