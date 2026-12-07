@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    container_name: bubbletea-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bubbletea
+      # TODO remove these three lines once src/main/resources/application.properties
+      # is merged into master (member A's menu branch): the jar then knows the
+      # credentials itself and only the host changes (db instead of localhost).
+      SPRING_DATASOURCE_USERNAME: bubble
+      SPRING_DATASOURCE_PASSWORD: bubble
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    depends_on:
+      - db
+    restart: unless-stopped
