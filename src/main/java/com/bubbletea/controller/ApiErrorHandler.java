@@ -9,8 +9,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-@RestControllerAdvice(assignableTypes = {DrinkController.class, ToppingController.class, CustomerController.class})
-public class MenuErrorHandler {
+/**
+ * The single error handler of the API (owned by member B). It covers every
+ * controller, so all errors - menu, orders, payments - return the same JSON:
+ * { "status": ..., "error": "...", "message": "..." }.
+ * Originally MenuErrorHandler by member A, made global when the order module
+ * arrived (session 3).
+ */
+@RestControllerAdvice
+public class ApiErrorHandler {
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> businessError(BusinessException ex) {
         return ResponseEntity.status(ex.getStatus())
@@ -20,6 +28,7 @@ public class MenuErrorHandler {
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
             MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ApiError> invalidData() {
-        return ResponseEntity.badRequest().body(new ApiError(400, "INVALID_DATA", "Check the request data"));
+        return ResponseEntity.badRequest()
+                .body(new ApiError(400, "INVALID_DATA", "Check the request data"));
     }
 }
