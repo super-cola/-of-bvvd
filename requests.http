@@ -39,3 +39,41 @@ POST {{baseUrl}}/customers
 Content-Type: application/json
 
 {"name": " ", "type": "STUDENT"}
+
+### Reading a deleted customer returns 404 UNKNOWN_CUSTOMER (run the delete above first)
+GET {{baseUrl}}/customers/{{createCustomer.response.body.$.id}}
+
+### A malformed customer ID returns 400 INVALID_DATA
+GET {{baseUrl}}/customers/invalid
+
+# Order integration scenario: requires the Level 2 order endpoints.
+# Use a local demo database. This sequence leaves one NEW order and its customer.
+
+### Create a separate customer for the order
+# @name createOrderCustomer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{"name": "Order demo", "type": "REGULAR"}
+
+### Create an order for this customer (201, NEW)
+# @name createOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{"customerId": {{createOrderCustomer.response.body.$.id}}}
+
+### Add a D01 large with pearl and pudding (201, priceFen 2200)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "L", "ice": "LESS", "toppings": ["PEARL", "PUDDING"]}
+
+### Read the order and its cups (200)
+GET {{baseUrl}}/orders/{{createOrder.response.body.$.id}}
+
+### A customer with an order cannot be deleted (400 CUSTOMER_HAS_ORDERS)
+DELETE {{baseUrl}}/customers/{{createOrder.response.body.$.customerId}}
+
+### The protected customer is still present (200)
+GET {{baseUrl}}/customers/{{createOrder.response.body.$.customerId}}
