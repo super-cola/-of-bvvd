@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:8080/api
+
+### List drinks in ascending M price
+GET {{baseUrl}}/drinks
+
+### Read one drink
+GET {{baseUrl}}/drinks/D03
+
+### List toppings
+GET {{baseUrl}}/toppings
+
+### List customers
+GET {{baseUrl}}/customers
+
+### Create a customer for the requests below
+# @name createCustomer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{"name": "Menu demo", "type": "STUDENT"}
+
+### Read the newly created customer
+GET {{baseUrl}}/customers/{{createCustomer.response.body.$.id}}
+
+### Update that customer
+PUT {{baseUrl}}/customers/{{createCustomer.response.body.$.id}}
+Content-Type: application/json
+
+{"name": "Updated demo", "type": "REGULAR"}
+
+### Delete that customer (204)
+DELETE {{baseUrl}}/customers/{{createCustomer.response.body.$.id}}
+
+### Unknown drink (404 UNKNOWN_DRINK)
+GET {{baseUrl}}/drinks/D99
+
+### Invalid customer (400 INVALID_DATA)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{"name": " ", "type": "STUDENT"}
