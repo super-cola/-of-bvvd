@@ -2,6 +2,9 @@ package com.bubbletea.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.bubbletea.exception.BusinessException;
 import com.bubbletea.model.Cup;
@@ -10,8 +13,12 @@ import com.bubbletea.model.Order;
 import com.bubbletea.model.OrderStatus;
 import com.bubbletea.model.Promotion;
 import com.bubbletea.model.Size;
+import com.bubbletea.repository.CupRepository;
+import com.bubbletea.repository.DrinkRepository;
+import com.bubbletea.repository.OrderRepository;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -103,5 +110,35 @@ class PaymentServiceTest {
         assertEquals("INVALID_STATE", payError.getError());
         assertEquals("INVALID_STATE", cancelError.getError());
         assertEquals(OrderStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void payingAnUnknownOrderThrows404() {
+        OrderRepository orders = mock(OrderRepository.class);
+        CupRepository cups = mock(CupRepository.class);
+        DrinkRepository drinks = mock(DrinkRepository.class);
+        when(orders.findById(99L)).thenReturn(Optional.empty());
+        PaymentService service = new PaymentService(orders, cups, drinks);
+
+        BusinessException error = assertThrows(BusinessException.class, () -> service.pay(99L));
+
+        assertEquals(404, error.getStatus());
+        assertEquals("UNKNOWN_ORDER", error.getError());
+        verifyNoInteractions(cups, drinks);
+    }
+
+    @Test
+    void cancellingAnUnknownOrderThrows404() {
+        OrderRepository orders = mock(OrderRepository.class);
+        CupRepository cups = mock(CupRepository.class);
+        DrinkRepository drinks = mock(DrinkRepository.class);
+        when(orders.findById(99L)).thenReturn(Optional.empty());
+        PaymentService service = new PaymentService(orders, cups, drinks);
+
+        BusinessException error = assertThrows(BusinessException.class, () -> service.cancel(99L));
+
+        assertEquals(404, error.getStatus());
+        assertEquals("UNKNOWN_ORDER", error.getError());
+        verifyNoInteractions(cups, drinks);
     }
 }
