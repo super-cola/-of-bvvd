@@ -2,10 +2,10 @@ package com.bubbletea.service;
 
 import com.bubbletea.dto.CustomerRequest;
 import com.bubbletea.dto.CustomerResponse;
-import com.bubbletea.error.BadRequestException;
-import com.bubbletea.error.NotFoundException;
+import com.bubbletea.exception.BusinessException;
 import com.bubbletea.model.Customer;
 import com.bubbletea.repository.CustomerRepository;
+import com.bubbletea.repository.OrderRepository;
 import java.sql.SQLException;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CustomerService {
     private final CustomerRepository repository;
+    private final OrderRepository orders;
 
-    public CustomerService(CustomerRepository repository) {
+    public CustomerService(CustomerRepository repository, OrderRepository orders) {
         this.repository = repository;
+        this.orders = orders;
     }
 
     public List<CustomerResponse> findAll() {
@@ -26,7 +28,7 @@ public class CustomerService {
 
     private Customer findCustomer(long id) {
         return repository.findById(id).orElseThrow(() ->
-                new NotFoundException("UNKNOWN_CUSTOMER", "Customer " + id + " does not exist"));
+                new BusinessException(404, "UNKNOWN_CUSTOMER", "Customer " + id + " does not exist"));
     }
 
     public CustomerResponse findById(long id) {
@@ -48,15 +50,22 @@ public class CustomerService {
     @Transactional
     public void delete(long id) {
         Customer customer = findCustomer(id);
+        if (orders.existsByCustomerId(id)) {
+            throw customerHasOrders(id);
+        }
         try {
             repository.delete(customer);
             repository.flush();
         } catch (DataIntegrityViolationException ex) {
             // PostgreSQL enforces the order-to-customer foreign key, including concurrent orders.
             if (ex.getMostSpecificCause() instanceof SQLException cause && "23503".equals(cause.getSQLState())) {
-                throw new BadRequestException("CUSTOMER_HAS_ORDERS", "Customer " + id + " has orders");
+                throw customerHasOrders(id);
             }
             throw ex;
         }
+    }
+
+    private BusinessException customerHasOrders(long id) {
+        return new BusinessException(400, "CUSTOMER_HAS_ORDERS", "Customer " + id + " has orders");
     }
 }

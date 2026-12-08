@@ -1,7 +1,7 @@
 package com.bubbletea.service;
 
 import com.bubbletea.dto.DrinkResponse;
-import com.bubbletea.error.NotFoundException;
+import com.bubbletea.exception.BusinessException;
 import com.bubbletea.model.Drink;
 import com.bubbletea.repository.DrinkRepository;
 import java.util.List;
@@ -21,7 +21,7 @@ public class DrinkService {
 
     private Drink findDrink(String id) {
         return repository.findById(id).orElseThrow(() ->
-                new NotFoundException("UNKNOWN_DRINK", "Drink " + id + " does not exist"));
+                new BusinessException(404, "UNKNOWN_DRINK", "Drink " + id + " does not exist"));
     }
 
     public DrinkResponse findById(String id) {

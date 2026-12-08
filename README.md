@@ -31,7 +31,7 @@ The API listens on port 8080.
 
 Open `requests.http` in a REST Client to try all eight endpoints. Run its create request first to use the returned customer ID in the read, update and delete examples. The course Vue frontend can call the API from `http://localhost:5500` or `http://127.0.0.1:5500`.
 
-For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. PostgreSQL's foreign key protects customers who already have orders. The API returns HTTP 400 with error code `CUSTOMER_HAS_ORDERS` in that case.
+For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. Deleting a customer first calls `OrderRepository.existsByCustomerId`. Existing orders return HTTP 400 with `CUSTOMER_HAS_ORDERS`. The database foreign key also protects against an order placed during deletion. Menu and customer errors use the shared `BusinessException` and `ApiError` types.
 
 ## A's classroom commits
 
