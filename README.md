@@ -21,6 +21,18 @@ mvn spring-boot:run
 
 The API listens on port 8080.
 
+## Level 1
+
+| Resource | Endpoints |
+| --- | --- |
+| Drinks | `GET /api/drinks`, `GET /api/drinks/{id}` |
+| Toppings | `GET /api/toppings` |
+| Customers | `GET /api/customers`, `POST /api/customers`, `GET /api/customers/{id}`, `PUT /api/customers/{id}`, `DELETE /api/customers/{id}` |
+
+Open `requests.http` in a REST Client to try all eight endpoints. Run its create request first to use the returned customer ID in the read, update and delete examples. The course Vue frontend can call the API from `http://localhost:5500` or `http://127.0.0.1:5500`.
+
+For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. PostgreSQL's foreign key protects customers who already have orders. The API returns HTTP 400 with error code `CUSTOMER_HAS_ORDERS` in that case.
+
 ## A's classroom commits
 
 | Class on 7 December 2026 (China time) | Commit | Change |
