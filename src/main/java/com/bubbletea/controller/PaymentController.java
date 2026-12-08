@@ -25,4 +25,9 @@ public class PaymentController {
     public OrderResponse pay(@PathVariable long id) {
         return paymentService.pay(id);
     }
+
+    @PostMapping("/{id}/cancel")
+    public OrderResponse cancel(@PathVariable long id) {
+        return paymentService.cancel(id);
+    }
 }

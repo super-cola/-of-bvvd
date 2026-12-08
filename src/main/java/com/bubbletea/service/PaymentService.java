@@ -44,13 +44,30 @@ public class PaymentService {
      */
     @Transactional
     public OrderResponse pay(long id) {
-        Order order = orders.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "UNKNOWN_ORDER",
-                        "Order " + id + " does not exist"));
+        Order order = findOrder(id);
         List<Cup> orderCups = cups.findByOrderIdOrderByIdAsc(id);
         pay(order, orderCups);
         Order saved = orders.save(order);
         return toOrderResponse(saved, orderCups);
+    }
+
+    /**
+     * Loads a NEW order, cancels it using the static cancellation rules,
+     * persists the updated order and returns its DTO with all cups.
+     */
+    @Transactional
+    public OrderResponse cancel(long id) {
+        Order order = findOrder(id);
+        cancel(order);
+        Order saved = orders.save(order);
+        List<Cup> orderCups = cups.findByOrderIdOrderByIdAsc(id);
+        return toOrderResponse(saved, orderCups);
+    }
+
+    private Order findOrder(long id) {
+        return orders.findById(id)
+                .orElseThrow(() -> new BusinessException(404, "UNKNOWN_ORDER",
+                        "Order " + id + " does not exist"));
     }
 
     private OrderResponse toOrderResponse(Order order, List<Cup> orderCups) {

@@ -126,4 +126,19 @@ class PaymentServiceTest {
         assertEquals("UNKNOWN_ORDER", error.getError());
         verifyNoInteractions(cups, drinks);
     }
+
+    @Test
+    void cancellingAnUnknownOrderThrows404() {
+        OrderRepository orders = mock(OrderRepository.class);
+        CupRepository cups = mock(CupRepository.class);
+        DrinkRepository drinks = mock(DrinkRepository.class);
+        when(orders.findById(99L)).thenReturn(Optional.empty());
+        PaymentService service = new PaymentService(orders, cups, drinks);
+
+        BusinessException error = assertThrows(BusinessException.class, () -> service.cancel(99L));
+
+        assertEquals(404, error.getStatus());
+        assertEquals("UNKNOWN_ORDER", error.getError());
+        verifyNoInteractions(cups, drinks);
+    }
 }
