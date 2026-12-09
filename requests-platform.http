@@ -1,0 +1,118 @@
+### Platform API examples & error checks (Simon / member C)
+### Merge into requests.http when consolidating final submission.
+### Covers: POST /api/orders/{id}/pay, POST /api/orders/{id}/cancel, GET /api/orders
+
+@baseUrl = http://localhost:8080/api
+
+### Setup: create customer — expected 201 Created
+# @name sampleCustomer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Platform Check",
+  "type": "REGULAR"
+}
+
+### Setup: create order for payment test — expected 201 Created
+# @name paidOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{sampleCustomer.response.body.id}}
+}
+
+### Setup: add cup to paidOrder — expected 201 Created
+POST {{baseUrl}}/orders/{{paidOrder.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D01",
+  "size": "L",
+  "ice": "LESS",
+  "toppings": ["PEARL", "PUDDING"]
+}
+
+### Setup: create empty NEW order (0 cups) — expected 201 Created
+# @name emptyOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{sampleCustomer.response.body.id}}
+}
+
+### Setup: create order for cancellation test — expected 201 Created
+# @name cancelOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{sampleCustomer.response.body.id}}
+}
+
+### Setup: add cup to cancelOrder — expected 201 Created
+POST {{baseUrl}}/orders/{{cancelOrder.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D02",
+  "size": "M",
+  "ice": "NORMAL",
+  "toppings": []
+}
+
+### ============================================================
+### 1. POST /api/orders/{id}/pay
+### ============================================================
+
+### Pay NEW order with cups — expected 200 OK (status=PAID, totalFen=2200)
+POST {{baseUrl}}/orders/{{paidOrder.response.body.id}}/pay
+
+### Pay already PAID order — expected 400 Bad Request (INVALID_STATE)
+POST {{baseUrl}}/orders/{{paidOrder.response.body.id}}/pay
+
+### Pay empty order (0 cups) — expected 400 Bad Request (INVALID_STATE)
+POST {{baseUrl}}/orders/{{emptyOrder.response.body.id}}/pay
+
+### Pay unknown order id — expected 404 Not Found (UNKNOWN_ORDER)
+POST {{baseUrl}}/orders/999999/pay
+
+### ============================================================
+### 2. POST /api/orders/{id}/cancel
+### ============================================================
+
+### Cancel NEW order with cups — expected 200 OK (status=CANCELLED, totalFen=0)
+POST {{baseUrl}}/orders/{{cancelOrder.response.body.id}}/cancel
+
+### Cancel already CANCELLED order — expected 400 Bad Request (INVALID_STATE)
+POST {{baseUrl}}/orders/{{cancelOrder.response.body.id}}/cancel
+
+### Cancel already PAID order — expected 400 Bad Request (INVALID_STATE)
+POST {{baseUrl}}/orders/{{paidOrder.response.body.id}}/cancel
+
+### Cancel empty NEW order — expected 200 OK (status=CANCELLED, totalFen=0)
+POST {{baseUrl}}/orders/{{emptyOrder.response.body.id}}/cancel
+
+### Cancel unknown order id — expected 404 Not Found (UNKNOWN_ORDER)
+POST {{baseUrl}}/orders/999999/cancel
+
+### ============================================================
+### 3. GET /api/orders[?status=]
+### ============================================================
+
+### List all orders sorted ascending by id — expected 200 OK
+GET {{baseUrl}}/orders
+
+### Filter orders by status=PAID — expected 200 OK
+GET {{baseUrl}}/orders?status=PAID
+
+### Filter orders by status=NEW — expected 200 OK
+GET {{baseUrl}}/orders?status=NEW
+
+### Filter orders by status=CANCELLED — expected 200 OK
+GET {{baseUrl}}/orders?status=CANCELLED
+
+### Filter orders with invalid status enum — expected 400 Bad Request (INVALID_DATA)
+GET {{baseUrl}}/orders?status=INVALID
