@@ -1,0 +1,260 @@
+### Demo dataset for Bubble Tea Shop API (F010)
+### Run requests top-to-bottom in VS Code REST Client (or replay via script)
+### to populate >= 3 customers and >= 8 orders across PAID, CANCELLED, and NEW.
+
+@baseUrl = http://localhost:8080/api
+
+### 1. Create customers (3 rows: STUDENT and REGULAR)
+# @name custAlice
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Alice Chen",
+  "type": "STUDENT"
+}
+
+###
+# @name custBob
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Bob Zhang",
+  "type": "REGULAR"
+}
+
+###
+# @name custChloe
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Chloe Wang",
+  "type": "STUDENT"
+}
+
+### 2. Order A (Alice) -> PAID (D01, D03)
+# @name orderA
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custAlice.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderA.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D01",
+  "size": "M",
+  "ice": "LESS",
+  "toppings": ["PEARL"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderA.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D03",
+  "size": "L",
+  "ice": "NORMAL",
+  "toppings": ["COCONUT"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderA.response.body.id}}/pay
+
+### 3. Order B (Bob) -> PAID (D05, D02)
+# @name orderB
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custBob.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderB.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D05",
+  "size": "L",
+  "ice": "NORMAL",
+  "toppings": ["PUDDING"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderB.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D02",
+  "size": "M",
+  "ice": "HOT",
+  "toppings": ["REDBEAN"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderB.response.body.id}}/pay
+
+### 4. Order C (Chloe) -> PAID (D04)
+# @name orderC
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custChloe.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderC.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D04",
+  "size": "L",
+  "ice": "LESS",
+  "toppings": ["COCONUT", "PEARL"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderC.response.body.id}}/pay
+
+### 5. Order D (Alice) -> PAID (D03, D01)
+# @name orderD
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custAlice.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderD.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D03",
+  "size": "M",
+  "ice": "NONE",
+  "toppings": []
+}
+
+###
+POST {{baseUrl}}/orders/{{orderD.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D01",
+  "size": "L",
+  "ice": "NORMAL",
+  "toppings": ["PEARL", "PUDDING"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderD.response.body.id}}/pay
+
+### 6. Order E (Bob) -> PAID (D02)
+# @name orderE
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custBob.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderE.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D02",
+  "size": "L",
+  "ice": "LESS",
+  "toppings": ["REDBEAN"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderE.response.body.id}}/pay
+
+### 7. Order F (Chloe) -> PAID (D05, D04)
+# @name orderF
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custChloe.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderF.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D05",
+  "size": "M",
+  "ice": "NORMAL",
+  "toppings": []
+}
+
+###
+POST {{baseUrl}}/orders/{{orderF.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D04",
+  "size": "M",
+  "ice": "LESS",
+  "toppings": ["COCONUT"]
+}
+
+###
+POST {{baseUrl}}/orders/{{orderF.response.body.id}}/pay
+
+### 8. Order G (Alice) -> CANCELLED (D01)
+# @name orderG
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custAlice.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderG.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D01",
+  "size": "M",
+  "ice": "NORMAL",
+  "toppings": []
+}
+
+###
+POST {{baseUrl}}/orders/{{orderG.response.body.id}}/cancel
+
+### 9. Order H (Bob) -> NEW (left unpaid for demo / orders list)
+# @name orderH
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": {{custBob.response.body.id}}
+}
+
+###
+POST {{baseUrl}}/orders/{{orderH.response.body.id}}/cups
+Content-Type: application/json
+
+{
+  "drinkId": "D04",
+  "size": "M",
+  "ice": "LESS",
+  "toppings": ["PEARL"]
+}
