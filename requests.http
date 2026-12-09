@@ -122,3 +122,41 @@ POST {{baseUrl}}/orders/-1/pay
 
 ### Cancelling a missing order returns 404 UNKNOWN_ORDER
 POST {{baseUrl}}/orders/-1/cancel
+### Create an order for a customer that does not exist (400 UNKNOWN_CUSTOMER)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{"customerId": 99999}
+
+### Add a cup with an unknown drink (400 UNKNOWN_DRINK)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D99", "size": "M", "ice": "NONE", "toppings": []}
+
+### Hot ice is not allowed for a fruit tea (400 ICE_NOT_ALLOWED)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D03", "size": "M", "ice": "HOT", "toppings": []}
+
+### The same topping twice is rejected (400 DUPLICATE_TOPPING)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D02", "size": "M", "ice": "NONE", "toppings": ["PEARL", "PEARL"]}
+
+### A smoothie accepts at most one topping (400 TOO_MANY_TOPPINGS)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D05", "size": "M", "ice": "NORMAL", "toppings": ["PEARL", "PUDDING"]}
+
+### A paid order cannot change (400 INVALID_STATE)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "M", "ice": "NONE", "toppings": []}
+
+### An order that does not exist (404 UNKNOWN_ORDER)
+GET {{baseUrl}}/orders/99999
