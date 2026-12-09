@@ -1,5 +1,6 @@
 package com.bubbletea.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -82,5 +83,16 @@ class CupPriceServiceTest {
     @Test
     void sizeLAddsTheExtraPriceOfTheKind() {
         assertEquals(2600, rules.basePriceFen(DrinkKind.SMOOTHIE, 2100, Size.L)); // 2100 + 500
+    }
+
+    @Test
+    void aDrinkAcceptsUpToThreeToppings() {
+        assertDoesNotThrow(() -> rules.checkToppings(DrinkKind.DRINK,
+                List.of("PEARL", "PUDDING", "COCONUT")));
+    }
+
+    @Test
+    void aSmoothieAcceptsOneTopping() {
+        assertDoesNotThrow(() -> rules.checkToppings(DrinkKind.SMOOTHIE, List.of("PEARL")));
     }
 }
