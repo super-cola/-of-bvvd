@@ -46,8 +46,7 @@ GET {{baseUrl}}/customers/{{createCustomer.response.body.$.id}}
 ### A malformed customer ID returns 400 INVALID_DATA
 GET {{baseUrl}}/customers/invalid
 
-# Order integration scenario: requires the Level 2 order endpoints.
-# Use a local demo database. This sequence leaves one NEW order and its customer.
+# Run the remaining requests in order on a local demo database.
 
 ### Create a separate customer for the order
 # @name createOrderCustomer
@@ -77,3 +76,49 @@ DELETE {{baseUrl}}/customers/{{createOrder.response.body.$.customerId}}
 
 ### The protected customer is still present (200)
 GET {{baseUrl}}/customers/{{createOrder.response.body.$.customerId}}
+
+### List NEW orders before payment (200, includes the new order)
+GET {{baseUrl}}/orders?status=NEW
+
+### Pay for the cup (200 PAID, totalFen 2200)
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/pay
+
+### Paying again returns 400 INVALID_STATE
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/pay
+
+### Cancelling a paid order returns 400 INVALID_STATE
+POST {{baseUrl}}/orders/{{createOrder.response.body.$.id}}/cancel
+
+### Create a second order to exercise cancellation (201 NEW)
+# @name emptyOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{"customerId": {{createOrderCustomer.response.body.$.id}}}
+
+### Paying for an empty order returns 400 INVALID_STATE
+POST {{baseUrl}}/orders/{{emptyOrder.response.body.$.id}}/pay
+
+### Cancel the empty order (200 CANCELLED)
+POST {{baseUrl}}/orders/{{emptyOrder.response.body.$.id}}/cancel
+
+### Cancelling again returns 400 INVALID_STATE
+POST {{baseUrl}}/orders/{{emptyOrder.response.body.$.id}}/cancel
+
+### List all orders (200, includes both demo orders)
+GET {{baseUrl}}/orders
+
+### List paid orders (200)
+GET {{baseUrl}}/orders?status=PAID
+
+### List cancelled orders (200)
+GET {{baseUrl}}/orders?status=CANCELLED
+
+### Unknown status returns 400 INVALID_DATA
+GET {{baseUrl}}/orders?status=INVALID
+
+### Paying for a missing order returns 404 UNKNOWN_ORDER
+POST {{baseUrl}}/orders/-1/pay
+
+### Cancelling a missing order returns 404 UNKNOWN_ORDER
+POST {{baseUrl}}/orders/-1/cancel

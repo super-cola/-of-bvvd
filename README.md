@@ -19,7 +19,7 @@ mvn test
 mvn spring-boot:run
 ```
 
-The API listens on port 8080.
+The API listens on port 8080. For the Docker setup, demo data and the three Metabase charts, see the [deployment guide](docs/deployment.md).
 
 ## Level 1
 
@@ -29,7 +29,7 @@ The API listens on port 8080.
 | Toppings | `GET /api/toppings` |
 | Customers | `GET /api/customers`, `POST /api/customers`, `GET /api/customers/{id}`, `PUT /api/customers/{id}`, `DELETE /api/customers/{id}` |
 
-Open `requests.http` in a REST Client to try all eight endpoints. Run its create request first to use the returned customer ID in the read, update and delete examples. The course Vue frontend can call the API from `http://localhost:5500` or `http://127.0.0.1:5500`.
+Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database. It covers all 14 menu, customer and order endpoints. The order examples reuse the returned IDs to pay for a 2200-fen cup, cancel a separate order and filter the results by status. The course Vue frontend can call the API from `http://localhost:5500` or `http://127.0.0.1:5500`.
 
 For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. Deleting a customer first calls `OrderRepository.existsByCustomerId`. Existing orders return HTTP 400 with `CUSTOMER_HAS_ORDERS`. The database foreign key also protects against an order placed during deletion. Menu and customer errors use the shared `BusinessException` and `ApiError` types.
 
