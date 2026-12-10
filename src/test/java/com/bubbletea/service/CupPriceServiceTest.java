@@ -1,5 +1,6 @@
 package com.bubbletea.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -16,8 +17,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for the cup price rules. Plain JUnit with Mockito stubs: no
- * Spring context and no database. The four cases are the ones of the team
- * plan: hot fruit tea, smoothie with two toppings, duplicate topping and the
+ * Spring context and no database. The cases are the ones of the team plan:
+ * hot fruit tea, smoothie with two toppings, duplicate topping and the
  * reference price 2200 for D01 large with pearl and pudding.
  */
 class CupPriceServiceTest {
@@ -72,5 +73,26 @@ class CupPriceServiceTest {
                 List.of(topping(200), topping(300))); // PEARL + PUDDING
 
         assertEquals(2200, priceFen); // 1400 + 300 (size L) + 200 + 300
+    }
+
+    @Test
+    void sizeMCostsTheBasePrice() {
+        assertEquals(1400, rules.basePriceFen(DrinkKind.DRINK, 1400, Size.M));
+    }
+
+    @Test
+    void sizeLAddsTheExtraPriceOfTheKind() {
+        assertEquals(2600, rules.basePriceFen(DrinkKind.SMOOTHIE, 2100, Size.L)); // 2100 + 500
+    }
+
+    @Test
+    void aDrinkAcceptsUpToThreeToppings() {
+        assertDoesNotThrow(() -> rules.checkToppings(DrinkKind.DRINK,
+                List.of("PEARL", "PUDDING", "COCONUT")));
+    }
+
+    @Test
+    void aSmoothieAcceptsOneTopping() {
+        assertDoesNotThrow(() -> rules.checkToppings(DrinkKind.SMOOTHIE, List.of("PEARL")));
     }
 }
