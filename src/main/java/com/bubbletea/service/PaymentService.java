@@ -4,11 +4,14 @@ import com.bubbletea.dto.CupResponse;
 import com.bubbletea.dto.OrderResponse;
 import com.bubbletea.exception.BusinessException;
 import com.bubbletea.model.Cup;
+import com.bubbletea.model.Customer;
+import com.bubbletea.model.CustomerType;
 import com.bubbletea.model.Drink;
 import com.bubbletea.model.Order;
 import com.bubbletea.model.OrderStatus;
 import com.bubbletea.model.Promotion;
 import com.bubbletea.repository.CupRepository;
+import com.bubbletea.repository.CustomerRepository;
 import com.bubbletea.repository.DrinkRepository;
 import com.bubbletea.repository.OrderRepository;
 import java.util.List;
@@ -31,22 +34,31 @@ public class PaymentService {
     private final OrderRepository orders;
     private final CupRepository cups;
     private final DrinkRepository drinks;
+    private final CustomerRepository customers;
 
-    public PaymentService(OrderRepository orders, CupRepository cups, DrinkRepository drinks) {
+    public PaymentService(
+            OrderRepository orders,
+            CupRepository cups,
+            DrinkRepository drinks,
+            CustomerRepository customers) {
         this.orders = orders;
         this.cups = cups;
         this.drinks = drinks;
+        this.customers = customers;
     }
 
     /**
-     * Loads a NEW order, pays it using the static payment rules, persists the
-     * updated order and returns its DTO with all cups.
+     * Loads a NEW order, pays it using the static payment and promotion rules,
+     * persists the updated order and returns its DTO with all cups.
      */
     @Transactional
     public OrderResponse pay(long id) {
         Order order = findOrder(id);
         List<Cup> orderCups = cups.findByOrderIdOrderByIdAsc(id);
-        pay(order, orderCups);
+        CustomerType customerType = customers.findById(order.getCustomerId())
+                .map(Customer::getType)
+                .orElse(CustomerType.REGULAR);
+        pay(order, orderCups, customerType);
         Order saved = orders.save(order);
         return toOrderResponse(saved, orderCups);
     }
@@ -83,12 +95,62 @@ public class PaymentService {
         return OrderResponse.of(order, cupResponses);
     }
 
+    /** Promotion choice and discount computed for an order. */
+    public record PromotionResult(Promotion promotion, int discountFen) {
+    }
+
     /**
-     * Pays a NEW order that has at least one cup: the subtotal is the sum of the
-     * cup prices, there is no discount, the total equals the subtotal and the
-     * status becomes PAID.
+     * Computes the best promotion from subtotal, cup prices and customer type.
+     * Eligible discounts: STUDENT (10% off), DUO (cheapest cup / 2 when >= 2 cups),
+     * BIG_ORDER (1500 fen off when subtotal >= 10000). Ties keep the first in
+     * STUDENT -> DUO -> BIG_ORDER order; 0 discount yields Promotion.NONE.
+     */
+    public static PromotionResult choosePromotion(
+            int subtotal, List<Integer> cupPrices, CustomerType customerType) {
+        Promotion bestPromotion = Promotion.NONE;
+        int bestDiscount = 0;
+
+        if (customerType == CustomerType.STUDENT) {
+            int studentDiscount = subtotal * 10 / 100;
+            if (studentDiscount > bestDiscount) {
+                bestDiscount = studentDiscount;
+                bestPromotion = Promotion.STUDENT;
+            }
+        }
+
+        if (cupPrices.size() >= 2) {
+            int cheapest = cupPrices.stream().mapToInt(Integer::intValue).min().orElse(0);
+            int duoDiscount = cheapest / 2;
+            if (duoDiscount > bestDiscount) {
+                bestDiscount = duoDiscount;
+                bestPromotion = Promotion.DUO;
+            }
+        }
+
+        if (subtotal >= 10_000) {
+            int bigOrderDiscount = 1500;
+            if (bigOrderDiscount > bestDiscount) {
+                bestDiscount = bigOrderDiscount;
+                bestPromotion = Promotion.BIG_ORDER;
+            }
+        }
+
+        return new PromotionResult(bestPromotion, bestDiscount);
+    }
+
+    /**
+     * Pays a NEW order assuming a REGULAR customer.
      */
     public static void pay(Order order, List<Cup> cups) {
+        pay(order, cups, CustomerType.REGULAR);
+    }
+
+    /**
+     * Pays a NEW order that has at least one cup: computes subtotal from cup
+     * prices, applies the best promotion for the customer type, writes total and
+     * marks the order PAID.
+     */
+    public static void pay(Order order, List<Cup> cups, CustomerType customerType) {
         if (order.getStatus() != OrderStatus.NEW) {
             throw new BusinessException(400, "INVALID_STATE",
                     "Order " + order.getId() + " is not NEW, cannot pay");
@@ -101,10 +163,12 @@ public class PaymentService {
         for (Cup cup : cups) {
             subtotal += cup.getPriceFen();
         }
+        List<Integer> cupPrices = cups.stream().map(Cup::getPriceFen).toList();
+        PromotionResult promo = choosePromotion(subtotal, cupPrices, customerType);
         order.setSubtotalFen(subtotal);
-        order.setDiscountFen(0);
-        order.setTotalFen(subtotal);
-        order.setPromotion(Promotion.NONE);
+        order.setDiscountFen(promo.discountFen());
+        order.setTotalFen(subtotal - promo.discountFen());
+        order.setPromotion(promo.promotion());
         order.setStatus(OrderStatus.PAID);
     }
 
