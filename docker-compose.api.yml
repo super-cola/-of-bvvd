@@ -11,3 +11,12 @@ services:
     depends_on:
       - db
     restart: unless-stopped
+
+  nginx:
+    build: ./frontend
+    container_name: bubbletea-nginx
+    ports:
+      - "8088:80"
+    depends_on:
+      - api
+    restart: unless-stopped

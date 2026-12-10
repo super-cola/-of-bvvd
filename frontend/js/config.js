@@ -3,8 +3,8 @@
 //  Change a value, save, reload the page in the browser (F5).
 // ==================================================================
 
-// Where your Spring Boot API runs. Change the port if your API uses another one.
-export const API_URL = "http://localhost:8080/api";
+// Where your Spring Boot API runs. Same-origin /api behind nginx (:8088), :8080 directly on :5500.
+export const API_URL = window.location.port === "8088" ? "/api" : "http://localhost:8080/api";
 
 // The name of your shop: in the header, the footer and the tab of the browser.
 export const SHOP_NAME = "Bubble & Co";
