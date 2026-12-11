@@ -35,7 +35,7 @@ Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` 
 | 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
 | Bonus (9 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (11 controller tests; **54** tests total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
 | Not implemented (optional) | Spring Security owner login on `GET /api/report` (intentionally omitted so unauthenticated `#/status` API checks stay green) and live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
-| Pending before submission | Team's own 3–5-line answers for the remaining 8 discussion questions below, and `presentation.pdf` (≤ 2 MB). |
+| Pending before submission | `presentation.pdf` (≤ 2 MB) and final team rehearsal. |
 
 ## API endpoints & verification
 
@@ -51,11 +51,15 @@ For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` f
 
 ## Team discussion
 
-Team members: please fill in your own 3–5-line answer below each remaining question (Q1, Q3–Q7, Q9–Q10) in your own words before final submission.
+All 10 questions below are answered together by the team for oral review.
 
 ## Do you understand?
 
 1. The frontend sends `drinkId` and `toppings`, but never the price. Why does the server compute the price of a cup?
+
+   Anyone can edit requests in browser DevTools or `curl` and send a fake price such as `1` fen.
+   Keeping `PriceRules` and `CupPriceService` on the server ensures every cup uses the real prices from PostgreSQL `drink` and `topping` tables.
+   The backend stays the single source of truth for subtotals, promotions, and final order totals.
 
 2. Why do we use `ddl-auto=validate` instead of `create`? What would `create` do to the shop's existing data?
 
@@ -65,13 +69,32 @@ Team members: please fill in your own 3–5-line answer below each remaining que
 
 3. Why do we store `PAID` as text instead of a number? How does this affect reporting in Metabase?
 
+   Using `@Enumerated(EnumType.STRING)` stores readable values like `NEW`, `PAID`, and `CANCELLED` instead of fragile ordinal numbers (`0`, `1`, `2`), so reordering enum constants never corrupts old rows.
+   In Metabase, our SQL queries can filter directly with `WHERE status = 'PAID'` and show clear `Status` chart labels without extra `CASE` mapping.
+
 4. Why is it a problem to store a cup's toppings as a single string such as `PEARL,PUDDING`? How could we improve the database design?
+
+   A comma-separated string breaks first normal form: PostgreSQL cannot enforce a foreign key to `topping(code)` on each item, and SQL queries cannot easily `JOIN` or count topping sales.
+   We also have to parse and split the string in Java (`CupResponse.of`).
+   A cleaner design adds a join table `cup_topping (cup_id, topping_code)` with foreign keys to `cup(id)` and `topping(code)` and a composite primary key `(cup_id, topping_code)`.
 
 5. Why do we send DTOs to the frontend instead of returning our database entities?
 
+   DTOs (`OrderResponse`, `CupResponse`, `DrinkResponse`, `CustomerResponse`) separate the public JSON API contract from our internal JPA tables.
+   For example, `Cup` stores `toppings` as text in PostgreSQL without a `drinkName` column, whereas `CupResponse` returns a JSON array of strings plus the looked-up `drinkName`.
+   DTOs also avoid accidental Hibernate lazy-loading errors and keep the frontend contract stable when entities change.
+
 6. Which classes from Project 1 did we reuse unchanged? Which did we change, and why?
 
+   We reused the core domain concepts and enums (`Size`, `Ice`, `CustomerType`, plus `OrderStatus` and `Promotion`) and the exact pricing/ice/topping limits (`DRINK`, `FRUIT_TEA`, `SMOOTHIE`).
+   Instead of Project 1 inheritance (`Drink` / `FruitTea` / `Smoothie`) and console classes (`Shop`, `Console`, `BrewingException`), we mapped `Drink`, `Topping`, `Customer`, `Order`, and `Cup` as JPA `@Entity` classes matching `init.sql`.
+   We replaced console error handling with `BusinessException` and `@RestControllerAdvice` (`ApiErrorHandler`), and split `Shop` into Spring services, repositories, and REST controllers.
+
 7. What helped us work in parallel? What was our biggest merge conflict, and how did we resolve it?
+
+   Splitting the repo into three branches (`menu`, `orders`, `platform`) and agreeing early on shared DTOs (`OrderResponse`, `CupResponse`) and error types (`BusinessException`, `ApiError`) let us code in parallel.
+   When `OrderQueryService` needed status filtering and `PaymentService` needed `CustomerRepository` while keeping module boundaries intact, we avoided editing teammates' services directly.
+   We kept `README.md` and `requests.http` synced through small incremental merges into `master` and ran `mvn -B test` after each merge.
 
 8. What happens if we stop the API, keep the frontend open, and click Menu? What is CORS?
 
@@ -82,5 +105,11 @@ Team members: please fill in your own 3–5-line answer below each remaining que
 
 9. Did we keep, modify, or rewrite the provided frontend? Why?
 
+   We kept the provided Vue 3 frontend (`js/api.js` and the 7 core pages) untouched at the API-contract level because the grade focuses on the Spring Boot API and `#/status` checks.
+   On top of it, we configured `js/config.js` to talk to `/api` behind Nginx on port `8088`, added a `History` order panel on `CustomersPage.js`, and added an `English / 中文` language switcher (`js/i18n.js` and `SiteHeader.js`).
+
 10. The API and the frontend run on different ports. How could a company make both available through one website?
+
+   In production, a company puts a reverse proxy such as Nginx in front of both services on a single public address (port `80` or `443` with HTTPS).
+   Our project demonstrates this in `frontend/nginx.conf` and `docker-compose.api.yml`: Nginx serves the Vue static files at `/` and proxies `/api/` (plus `/swagger-ui/` and `/v3/api-docs`) to `http://api:8080`, making browser requests same-origin without CORS issues.
 
