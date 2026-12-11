@@ -6,11 +6,32 @@
 // ------------------------------------------------------------------
 import { onMounted, reactive, ref } from "vue";
 import { api } from "../api.js";
-import { CUSTOMER_TYPES, plural } from "../format.js";
+import { API_URL } from "../config.js";
+import { CUSTOMER_TYPES, describeCup, formatDateTime, formatFen, plural } from "../format.js";
 import { useRequest } from "../use-request.js";
 import ErrorBanner from "../components/ErrorBanner.js";
 
 const emptyForm = () => ({ id: null, name: "", type: "STUDENT" });
+
+async function fetchCustomerOrders(customerId) {
+  const path = `/customers/${customerId}/orders`;
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`);
+  } catch {
+    throw { request: `GET ${path}`, status: 0, code: "NO_ANSWER", message: "The API did not answer." };
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw {
+      request: `GET ${path}`,
+      status: response.status,
+      code: body?.error || `HTTP_${response.status}`,
+      message: body?.message || response.statusText,
+    };
+  }
+  return body;
+}
 
 export default {
   name: "CustomersPage",
@@ -21,6 +42,10 @@ export default {
     const saving = ref(false);
     const actionError = ref(null);
     const notice = ref("");
+    const historyCustomer = ref(null);
+    const historyOrders = ref([]);
+    const historyLoading = ref(false);
+    const historyError = ref(null);
     onMounted(customers.load);
 
     async function run(action, successText) {
@@ -56,17 +81,45 @@ export default {
       actionError.value = null;
     }
 
-    function remove(customer) {
+    async function remove(customer) {
       if (window.confirm(`Delete ${customer.name}?`)) {
-        run(() => api.deleteCustomer(customer.id), `${customer.name} is deleted.`);
+        const deleted = await run(() => api.deleteCustomer(customer.id), `${customer.name} is deleted.`);
+        if (deleted && historyCustomer.value?.id === customer.id) {
+          closeHistory();
+        }
       }
+    }
+
+    async function viewHistory(customer) {
+      historyCustomer.value = customer;
+      historyOrders.value = [];
+      historyError.value = null;
+      historyLoading.value = true;
+      try {
+        historyOrders.value = await fetchCustomerOrders(customer.id);
+      } catch (error) {
+        historyError.value = error;
+      } finally {
+        historyLoading.value = false;
+      }
+    }
+
+    function closeHistory() {
+      historyCustomer.value = null;
+      historyOrders.value = [];
+      historyError.value = null;
     }
 
     function cancelEdit() {
       Object.assign(form, emptyForm());
     }
 
-    return { customers, form, saving, actionError, notice, CUSTOMER_TYPES, plural, save, edit, remove, cancelEdit };
+    return {
+      customers, form, saving, actionError, notice,
+      historyCustomer, historyOrders, historyLoading, historyError,
+      CUSTOMER_TYPES, plural, formatFen, formatDateTime, describeCup,
+      save, edit, remove, cancelEdit, viewHistory, closeHistory,
+    };
   },
   template: `
     <section class="page" aria-labelledby="customers-title">
@@ -111,6 +164,7 @@ export default {
                 <th scope="row">{{ customer.name }}</th>
                 <td><span class="type-pill">{{ customer.type }}</span></td>
                 <td class="row-actions">
+                  <button type="button" @click="viewHistory(customer)">History</button>
                   <button type="button" @click="edit(customer)">Edit</button>
                   <button type="button" :disabled="saving" @click="remove(customer)">Delete</button>
                 </td>
@@ -122,6 +176,48 @@ export default {
           </p>
         </div>
       </div>
+
+      <section v-if="historyCustomer" class="card history-panel" aria-live="polite">
+        <div class="history-header">
+          <div>
+            <span class="card-kicker">{{ "GET /api/customers/" + historyCustomer.id + "/orders" }}</span>
+            <h2>{{ historyCustomer.name }} · Order history</h2>
+          </div>
+          <div class="history-actions">
+            <span class="page-count">{{ historyLoading ? "Loading…" : plural(historyOrders.length, "order") }}</span>
+            <button class="button-light" type="button" @click="closeHistory">Close</button>
+          </div>
+        </div>
+        <ErrorBanner v-if="historyError" :error="historyError" retry @retry="viewHistory(historyCustomer)" />
+        <table v-else-if="!historyLoading && historyOrders.length > 0" class="data-table">
+          <caption>Orders for {{ historyCustomer.name }} (newest first)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Status</th>
+              <th scope="col">Created</th>
+              <th scope="col">Cups</th>
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in historyOrders" :key="order.id">
+              <th scope="row">#{{ order.id }}</th>
+              <td><span class="type-pill">{{ order.status }}</span></td>
+              <td>{{ formatDateTime(order.createdAt) }}</td>
+              <td>
+                <span v-if="!order.cups?.length">—</span>
+                <div v-for="cup in order.cups" :key="cup.id">{{ cup.drinkName }} ({{ describeCup(cup) }})</div>
+              </td>
+              <td>
+                <strong>{{ formatFen(order.totalFen) }}</strong>
+                <span v-if="order.promotion && order.promotion !== 'NONE'" class="type-pill">{{ order.promotion }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else-if="!historyLoading" class="empty-state">No orders yet for this customer.</p>
+      </section>
     </section>
   `,
 };
