@@ -35,7 +35,7 @@ Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` 
 | 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
 | Bonus (9 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (11 controller tests; **54** tests total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
 | Not implemented (optional) | Spring Security owner login on `GET /api/report` (intentionally omitted so unauthenticated `#/status` API checks stay green) and live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
-| Pending before submission | `presentation.pdf` (≤ 2 MB) and final team rehearsal. |
+| Pending before submission | Final team rehearsal and Plan B demo video (`presentation.pdf` delivered at 1.06 MB). |
 
 ## API endpoints & verification
 
