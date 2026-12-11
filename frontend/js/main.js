@@ -1,6 +1,7 @@
 import { computed, createApp } from "vue";
 import { route, linkTo } from "./router.js";
 import { FOOTER_TEXT, SHOP_NAME } from "./config.js";
+import { locale, t } from "./i18n.js";
 import SiteHeader from "./components/SiteHeader.js";
 import HomePage from "./pages/HomePage.js";
 import MenuPage from "./pages/MenuPage.js";
@@ -23,9 +24,9 @@ const PAGES = {
 };
 
 const NotFoundPage = {
-  setup: () => ({ linkTo }),
-  template: `<section class="page"><div class="empty-state"><strong>This page does not exist.</strong>
-    <p><a :href="linkTo('/')">Back to the home page</a></p></div></section>`,
+  setup: () => ({ linkTo, t }),
+  template: `<section class="page"><div class="empty-state"><strong>{{ t('notFound.title') }}</strong>
+    <p><a :href="linkTo('/')">{{ t('notFound.back') }}</a></p></div></section>`,
 };
 
 createApp({
@@ -33,7 +34,7 @@ createApp({
   setup() {
     const page = computed(() => PAGES[route.path] ?? NotFoundPage);
     document.title = SHOP_NAME;
-    return { page, route, FOOTER_TEXT };
+    return { page, route, FOOTER_TEXT, locale, t };
   },
   template: `
     <div class="site-frame">
@@ -41,7 +42,7 @@ createApp({
       <main class="main-content">
         <component :is="page" :key="route.path" />
       </main>
-      <footer class="page-footer">{{ FOOTER_TEXT }}</footer>
+      <footer class="page-footer">{{ locale === 'zh' ? t('footer.text') : FOOTER_TEXT }}</footer>
     </div>
   `,
 }).mount("#app");

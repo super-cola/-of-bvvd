@@ -7,6 +7,7 @@
 import { computed, onMounted } from "vue";
 import { api } from "../api.js";
 import { formatFen } from "../format.js";
+import { pluralCount, t } from "../i18n.js";
 import { useRequest } from "../use-request.js";
 import DrinkImage from "../components/DrinkImage.js";
 import ErrorBanner from "../components/ErrorBanner.js";
@@ -44,29 +45,29 @@ export default {
     }
     onMounted(refresh);
 
-    return { report, paidOrders, averageFen, bestSellers, maxCups, refresh, formatFen };
+    return { report, paidOrders, averageFen, bestSellers, maxCups, refresh, formatFen, pluralCount, t };
   },
   template: `
     <section class="page" aria-labelledby="report-title">
       <div class="page-intro">
         <div>
-          <h1 id="report-title">Numbers worth sipping.</h1>
-          <p>Real results from the paid orders. <code class="contract-hint">GET /api/report</code></p>
+          <h1 id="report-title">{{ t('report.title') }}</h1>
+          <p>{{ t('report.subtitle') }} <code class="contract-hint">GET /api/report</code></p>
         </div>
-        <button class="button-dark" type="button" :disabled="report.loading.value" @click="refresh">Refresh <span aria-hidden="true">↻</span></button>
+        <button class="button-dark" type="button" :disabled="report.loading.value" @click="refresh">{{ t('report.refresh') }} <span aria-hidden="true">↻</span></button>
       </div>
 
       <ErrorBanner v-if="report.error.value" :error="report.error.value" />
       <div class="metrics">
-        <div class="metric"><span>Revenue</span><strong>{{ formatFen(report.data.value?.revenueFen) }}</strong></div>
-        <div class="metric"><span>Paid orders</span><strong>{{ report.data.value?.paidOrders ?? "—" }}</strong></div>
-        <div class="metric"><span>Average order</span><strong>{{ formatFen(averageFen) }}</strong></div>
+        <div class="metric"><span>{{ t('report.revenue') }}</span><strong>{{ formatFen(report.data.value?.revenueFen) }}</strong></div>
+        <div class="metric"><span>{{ t('report.paidOrders') }}</span><strong>{{ report.data.value?.paidOrders ?? "—" }}</strong></div>
+        <div class="metric"><span>{{ t('report.avgOrder') }}</span><strong>{{ formatFen(averageFen) }}</strong></div>
       </div>
 
       <div class="card">
         <div class="card-heading">
-          <div><span class="card-mark" aria-hidden="true">01</span><h2>Best sellers</h2></div>
-          <p>Cups in paid orders · <code class="contract-hint">GET /api/orders?status=PAID</code></p>
+          <div><span class="card-mark" aria-hidden="true">01</span><h2>{{ t('report.bestSellers') }}</h2></div>
+          <p>{{ t('report.bestSellersDesc') }} · <code class="contract-hint">GET /api/orders?status=PAID</code></p>
         </div>
         <ErrorBanner v-if="paidOrders.error.value" :error="paidOrders.error.value" />
         <ol class="bars">
@@ -77,12 +78,12 @@ export default {
                 <span class="bar-rank">{{ String(index + 1).padStart(2, "0") }}</span>
                 <strong>{{ drink.name }}</strong>
               </span>
-              <span class="bar-value">{{ drink.cups }} {{ drink.cups === 1 ? "cup" : "cups" }}</span>
+              <span class="bar-value">{{ pluralCount(drink.cups, "cup") }}</span>
             </span>
             <span class="bar-track"><span class="bar-fill" :style="{ width: (100 * drink.cups / maxCups) + '%' }"></span></span>
           </li>
         </ol>
-        <p v-if="!paidOrders.loading.value && !paidOrders.error.value && bestSellers.length === 0" class="empty-state">No paid order yet.</p>
+        <p v-if="!paidOrders.loading.value && !paidOrders.error.value && bestSellers.length === 0" class="empty-state">{{ t('report.empty') }}</p>
       </div>
     </section>
   `,

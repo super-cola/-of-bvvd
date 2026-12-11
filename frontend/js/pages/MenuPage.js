@@ -6,7 +6,8 @@
 // ------------------------------------------------------------------
 import { computed, onMounted, ref } from "vue";
 import { api } from "../api.js";
-import { formatFen, kindLabel, plural } from "../format.js";
+import { formatFen, kindLabel } from "../format.js";
+import { pluralCount, t } from "../i18n.js";
 import { linkTo } from "../router.js";
 import { useRequest } from "../use-request.js";
 import DrinkImage from "../components/DrinkImage.js";
@@ -26,25 +27,25 @@ export default {
       (kind.value === "" || drink.kind === kind.value)
       && drink.name.toLowerCase().includes(search.value.trim().toLowerCase())));
 
-    return { drinks, search, kind, kinds, visibleDrinks, formatFen, kindLabel, plural, linkTo };
+    return { drinks, search, kind, kinds, visibleDrinks, formatFen, kindLabel, pluralCount, linkTo, t };
   },
   template: `
     <section class="page" aria-labelledby="menu-title">
       <div class="page-intro">
         <div>
-          <h1 id="menu-title">Find your perfect sip.</h1>
-          <p>Something lovely for every mood. <code class="contract-hint">GET /api/drinks</code></p>
+          <h1 id="menu-title">{{ t('menu.title') }}</h1>
+          <p>{{ t('menu.subtitle') }} <code class="contract-hint">GET /api/drinks</code></p>
         </div>
-        <span class="page-count" role="status">{{ drinks.loading.value ? "Loading drinks…" : plural(visibleDrinks.length, "drink") }}</span>
+        <span class="page-count" role="status">{{ drinks.loading.value ? t('menu.loading') : pluralCount(visibleDrinks.length, "drink") }}</span>
       </div>
 
       <div class="menu-toolbar">
         <div class="search-field">
-          <label for="menu-search">Search drinks</label>
-          <input id="menu-search" v-model="search" type="search" placeholder="What are you craving?" autocomplete="off">
+          <label for="menu-search">{{ t('menu.searchLabel') }}</label>
+          <input id="menu-search" v-model="search" type="search" :placeholder="t('menu.searchPlaceholder')" autocomplete="off">
         </div>
         <div class="filters" role="group" aria-label="Filter drinks by kind">
-          <button class="filter" type="button" :aria-pressed="kind === ''" @click="kind = ''">All</button>
+          <button class="filter" type="button" :aria-pressed="kind === ''" @click="kind = ''">{{ t('common.all') }}</button>
           <button v-for="value in kinds" :key="value" class="filter" type="button"
                   :aria-pressed="kind === value" @click="kind = value">{{ kindLabel(value) }}</button>
         </div>
@@ -63,15 +64,15 @@ export default {
                 <strong>M {{ formatFen(drink.priceMFen) }}</strong>
                 <span v-if="drink.priceLFen !== undefined">L {{ formatFen(drink.priceLFen) }}</span>
               </span>
-              <span class="menu-card-action">Order</span>
+              <span class="menu-card-action">{{ t('common.order') }}</span>
             </span>
           </span>
         </a>
       </div>
 
       <div v-if="!drinks.loading.value && !drinks.error.value && visibleDrinks.length === 0" class="empty-state">
-        <strong>No drinks found.</strong>
-        <p>Try another name or kind.</p>
+        <strong>{{ t('menu.emptyTitle') }}</strong>
+        <p>{{ t('menu.emptyDesc') }}</p>
       </div>
     </section>
   `,

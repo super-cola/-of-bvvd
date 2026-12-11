@@ -7,7 +7,8 @@
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { api } from "../api.js";
 import { SHOP_NAME } from "../config.js";
-import { ICE_VALUES, SIZES, describeCup, formatFen, iceLabel, kindLabel, toppingImage, toppingLabel } from "../format.js";
+import { ICE_VALUES, SIZES, customerTypeLabel, describeCup, formatFen, iceLabel, kindLabel, statusLabel, toppingImage, toppingLabel } from "../format.js";
+import { t } from "../i18n.js";
 import { linkTo, route } from "../router.js";
 import { useRequest } from "../use-request.js";
 import DrinkImage from "../components/DrinkImage.js";
@@ -90,7 +91,7 @@ export default {
 
     async function addCup() {
       if (!order.value && customerId.value === "") {
-        cupError.value = new Error("Choose a customer first, at the top of the page.");
+        cupError.value = new Error(t("counter.chooseCustomerError"));
         return;
       }
       const added = await runOrderAction(async () => {
@@ -160,28 +161,28 @@ export default {
       SHOP_NAME, drinks, toppings, customers, customerId, customerName, order, cups, cupsTotal, isOpen, busy,
       orderError, cupError, choice, customizeDialog, cartDialog,
       openCustomize, addCup, pay, cancel, startNewOrder,
-      ICE_VALUES, SIZES, describeCup, formatFen, iceLabel, kindLabel, toppingImage, toppingLabel, linkTo,
+      ICE_VALUES, SIZES, customerTypeLabel, describeCup, formatFen, iceLabel, kindLabel, statusLabel, toppingImage, toppingLabel, linkTo, t,
     };
   },
   template: `
     <section class="page counter-page" aria-labelledby="counter-title">
       <div class="page-intro">
         <div>
-          <h1 id="counter-title">Choose your drink.</h1>
-          <p>Made your way, one cup at a time.</p>
+          <h1 id="counter-title">{{ t('counter.title') }}</h1>
+          <p>{{ t('counter.subtitle') }}</p>
         </div>
       </div>
 
       <div class="customer-bar">
-        <label for="counter-customer">Customer</label>
+        <label for="counter-customer">{{ t('counter.customer') }}</label>
         <select id="counter-customer" v-model="customerId" :disabled="order !== null">
-          <option value="" disabled>Choose a customer</option>
+          <option value="" disabled>{{ t('counter.chooseCustomer') }}</option>
           <option v-for="customer in customers.data.value" :key="customer.id" :value="String(customer.id)">
-            {{ customer.name }} · {{ customer.type }}
+            {{ customer.name }} · {{ customerTypeLabel(customer.type) }}
           </option>
         </select>
-        <a class="text-link" :href="linkTo('/customers')">New customer</a>
-        <span v-if="order" class="customer-bar-order">Order {{ order.id }} · <span class="status-pill" :data-status="order.status">{{ order.status }}</span></span>
+        <a class="text-link" :href="linkTo('/customers')">{{ t('counter.newCustomer') }}</a>
+        <span v-if="order" class="customer-bar-order">{{ t('counter.orderWord') }} {{ order.id }} · <span class="status-pill" :data-status="order.status">{{ statusLabel(order.status) }}</span></span>
       </div>
 
       <ErrorBanner v-if="customers.error.value" :error="customers.error.value" retry @retry="customers.load" />
@@ -198,8 +199,8 @@ export default {
       </div>
     </section>
 
-    <button class="cart-fab" type="button" :aria-label="'Open your order, ' + cups.length + ' cups'" @click="cartDialog.showModal()">
-      <span>Your order</span><strong>{{ cups.length }}</strong>
+    <button class="cart-fab" type="button" :aria-label="t('counter.yourOrder') + ', ' + cups.length" @click="cartDialog.showModal()">
+      <span>{{ t('counter.yourOrder') }}</span><strong>{{ cups.length }}</strong>
     </button>
 
     <dialog ref="customizeDialog" class="dialog customize-dialog" aria-labelledby="customize-title">
@@ -212,7 +213,7 @@ export default {
             <h2 id="customize-title">{{ choice.drink.name }}</h2>
 
             <fieldset class="choice-row">
-              <legend>Size</legend>
+              <legend>{{ t('counter.size') }}</legend>
               <label v-for="size in SIZES" :key="size" class="choice-pill">
                 <input v-model="choice.size" type="radio" name="size" :value="size">
                 <span>{{ size }} <small>{{ formatFen(size === "M" ? choice.drink.priceMFen : choice.drink.priceLFen) }}</small></span>
@@ -220,7 +221,7 @@ export default {
             </fieldset>
 
             <fieldset class="choice-row">
-              <legend>Ice</legend>
+              <legend>{{ t('counter.ice') }}</legend>
               <label v-for="ice in ICE_VALUES" :key="ice" class="choice-pill">
                 <input v-model="choice.ice" type="radio" name="ice" :value="ice">
                 <span>{{ iceLabel(ice) }}</span>
@@ -228,7 +229,7 @@ export default {
             </fieldset>
 
             <fieldset class="topping-fieldset">
-              <legend>Toppings</legend>
+              <legend>{{ t('counter.toppings') }}</legend>
               <ErrorBanner v-if="toppings.error.value" :error="toppings.error.value" retry @retry="toppings.load" />
               <div class="topping-grid">
                 <label v-for="topping in toppings.data.value" :key="topping.code" class="topping-choice">
@@ -240,10 +241,10 @@ export default {
               </div>
             </fieldset>
 
-            <p class="form-note">The page checks nothing: your API computes the price and applies the rules of the shop.</p>
+            <p class="form-note">{{ t('counter.ruleHint') }}</p>
             <ErrorBanner v-if="cupError" :error="cupError" />
             <button class="button-dark button-wide" type="button" :disabled="busy" @click="addCup">
-              Add to order
+              {{ t('counter.addToOrder') }}
             </button>
           </div>
         </div>
@@ -253,14 +254,14 @@ export default {
     <dialog ref="cartDialog" class="dialog cart-dialog" aria-labelledby="cart-title">
       <div class="cart-header">
         <div>
-          <span class="card-kicker">{{ order ? "Order " + order.id : SHOP_NAME }}</span>
-          <h2 id="cart-title">Your order</h2>
-          <p v-if="customerName" class="cart-customer">For {{ customerName }}</p>
+          <span class="card-kicker">{{ order ? t('counter.orderWord') + " " + order.id : SHOP_NAME }}</span>
+          <h2 id="cart-title">{{ t('counter.yourOrder') }}</h2>
+          <p v-if="customerName" class="cart-customer">{{ t('counter.for') }} {{ customerName }}</p>
         </div>
         <button class="dialog-close" type="button" aria-label="Close" @click="cartDialog.close()">×</button>
       </div>
 
-      <p v-if="cups.length === 0" class="empty-state">No cup yet. Choose a drink.</p>
+      <p v-if="cups.length === 0" class="empty-state">{{ t('counter.emptyCart') }}</p>
       <ul class="cart-items">
         <li v-for="cup in cups" :key="cup.id" class="cart-item">
           <span class="cart-item-photo"><DrinkImage :drink-id="cup.drinkId" :name="cup.drinkName" /></span>
@@ -273,23 +274,23 @@ export default {
       </ul>
 
       <dl v-if="order && order.status === 'PAID'" class="receipt-totals">
-        <div><dt>Subtotal</dt><dd>{{ formatFen(order.subtotalFen) }}</dd></div>
-        <div><dt>Discount · {{ order.promotion }}</dt><dd>− {{ formatFen(order.discountFen) }}</dd></div>
-        <div class="receipt-total"><dt>Total paid</dt><dd>{{ formatFen(order.totalFen) }}</dd></div>
+        <div><dt>{{ t('receipt.subtotal') }}</dt><dd>{{ formatFen(order.subtotalFen) }}</dd></div>
+        <div><dt>{{ t('counter.discount') }} · {{ order.promotion }}</dt><dd>− {{ formatFen(order.discountFen) }}</dd></div>
+        <div class="receipt-total"><dt>{{ t('counter.totalPaid') }}</dt><dd>{{ formatFen(order.totalFen) }}</dd></div>
       </dl>
-      <div v-else class="cart-subtotal"><span>Sum of the cups</span><strong>{{ formatFen(cupsTotal) }}</strong></div>
+      <div v-else class="cart-subtotal"><span>{{ t('counter.subtotal') }}</span><strong>{{ formatFen(cupsTotal) }}</strong></div>
 
       <ErrorBanner v-if="orderError" :error="orderError" />
 
       <div v-if="isOpen" class="form-actions">
-        <button class="button-dark button-wide" type="button" :disabled="busy" @click="pay">Pay</button>
-        <button class="button-light" type="button" :disabled="busy" @click="cancel">Cancel the order</button>
+        <button class="button-dark button-wide" type="button" :disabled="busy" @click="pay">{{ t('common.pay') }}</button>
+        <button class="button-light" type="button" :disabled="busy" @click="cancel">{{ t('common.cancelOrder') }}</button>
       </div>
       <div v-else-if="order" class="success-note" role="status">
-        <strong>Order {{ order.id }} is {{ order.status }}.</strong>
+        <strong>{{ t('counter.orderWord') }} {{ order.id }} · {{ statusLabel(order.status) }}</strong>
         <div class="form-actions">
-          <a class="text-link" :href="linkTo('/orders', { id: order.id })">See the receipt</a>
-          <button class="button-dark" type="button" @click="startNewOrder">Start a new order</button>
+          <a class="text-link" :href="linkTo('/orders', { id: order.id })">{{ t('counter.seeReceipt') }}</a>
+          <button class="button-dark" type="button" @click="startNewOrder">{{ t('counter.startNew') }}</button>
         </div>
       </div>
     </dialog>

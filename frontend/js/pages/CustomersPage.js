@@ -7,7 +7,8 @@
 import { onMounted, reactive, ref } from "vue";
 import { api } from "../api.js";
 import { API_URL } from "../config.js";
-import { CUSTOMER_TYPES, describeCup, formatDateTime, formatFen, plural } from "../format.js";
+import { CUSTOMER_TYPES, customerTypeLabel, describeCup, formatDateTime, formatFen, statusLabel } from "../format.js";
+import { pluralCount, t } from "../i18n.js";
 import { useRequest } from "../use-request.js";
 import ErrorBanner from "../components/ErrorBanner.js";
 
@@ -68,8 +69,8 @@ export default {
     async function save() {
       const customer = { name: form.name, type: form.type };
       const saved = form.id === null
-        ? await run(() => api.createCustomer(customer), `${form.name} is a new customer.`)
-        : await run(() => api.updateCustomer(form.id, customer), `Customer ${form.id} is saved.`);
+        ? await run(() => api.createCustomer(customer), `${form.name} ${t("customers.createdSuccess")}`)
+        : await run(() => api.updateCustomer(form.id, customer), `${t("counter.customer")} ${form.id} ${t("customers.savedSuccess")}`);
       if (saved) {
         cancelEdit();
       }
@@ -82,8 +83,8 @@ export default {
     }
 
     async function remove(customer) {
-      if (window.confirm(`Delete ${customer.name}?`)) {
-        const deleted = await run(() => api.deleteCustomer(customer.id), `${customer.name} is deleted.`);
+      if (window.confirm(`${t("customers.confirmDelete")} ${customer.name}?`)) {
+        const deleted = await run(() => api.deleteCustomer(customer.id), `${customer.name} ${t("customers.deletedSuccess")}`);
         if (deleted && historyCustomer.value?.id === customer.id) {
           closeHistory();
         }
@@ -117,37 +118,37 @@ export default {
     return {
       customers, form, saving, actionError, notice,
       historyCustomer, historyOrders, historyLoading, historyError,
-      CUSTOMER_TYPES, plural, formatFen, formatDateTime, describeCup,
-      save, edit, remove, cancelEdit, viewHistory, closeHistory,
+      CUSTOMER_TYPES, customerTypeLabel, statusLabel, pluralCount, formatFen, formatDateTime, describeCup,
+      save, edit, remove, cancelEdit, viewHistory, closeHistory, t,
     };
   },
   template: `
     <section class="page" aria-labelledby="customers-title">
       <div class="page-intro">
         <div>
-          <h1 id="customers-title">Our regulars.</h1>
-          <p>Every cup has a name. <code class="contract-hint">GET · POST · PUT · DELETE /api/customers</code></p>
+          <h1 id="customers-title">{{ t('customers.title') }}</h1>
+          <p>{{ t('customers.subtitle') }} <code class="contract-hint">GET · POST · PUT · DELETE /api/customers</code></p>
         </div>
-        <span class="page-count" role="status">{{ customers.loading.value ? "Loading…" : plural(customers.data.value.length, "customer") }}</span>
+        <span class="page-count" role="status">{{ customers.loading.value ? t('common.loading') : pluralCount(customers.data.value.length, "customer") }}</span>
       </div>
 
       <div class="two-columns">
         <form class="card customer-form" @submit.prevent="save">
           <span class="card-kicker">{{ form.id === null ? "POST /api/customers" : "PUT /api/customers/" + form.id }}</span>
-          <h2>{{ form.id === null ? "New customer" : "Edit customer " + form.id }}</h2>
-          <label for="customer-name">Name</label>
+          <h2>{{ form.id === null ? t('customers.new') : t('customers.edit') + " " + form.id }}</h2>
+          <label for="customer-name">{{ t('customers.name') }}</label>
           <input id="customer-name" v-model="form.name" type="text" autocomplete="off" placeholder="e.g. Li Wei">
           <fieldset class="choice-row">
-            <legend>Type</legend>
+            <legend>{{ t('customers.type') }}</legend>
             <label v-for="type in CUSTOMER_TYPES" :key="type" class="choice-pill">
               <input v-model="form.type" type="radio" name="customer-type" :value="type">
-              <span>{{ type }}</span>
+              <span>{{ customerTypeLabel(type) }}</span>
             </label>
           </fieldset>
-          <p class="form-note">The page sends what you type, even an empty name: your API must answer 400 INVALID_DATA.</p>
+          <p class="form-note">{{ t('customers.note') }}</p>
           <div class="form-actions">
-            <button class="button-dark" type="submit" :disabled="saving">{{ form.id === null ? "Add customer" : "Save" }}</button>
-            <button v-if="form.id !== null" class="button-light" type="button" @click="cancelEdit">Cancel</button>
+            <button class="button-dark" type="submit" :disabled="saving">{{ form.id === null ? t('customers.add') : t('common.save') }}</button>
+            <button v-if="form.id !== null" class="button-light" type="button" @click="cancelEdit">{{ t('common.cancel') }}</button>
           </div>
         </form>
 
@@ -157,22 +158,29 @@ export default {
           <p v-if="notice" class="success-note" role="status">{{ notice }}</p>
           <table class="data-table">
             <caption>Customers</caption>
-            <thead><tr><th scope="col">Id</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">Id</th>
+                <th scope="col">{{ t('customers.name') }}</th>
+                <th scope="col">{{ t('customers.type') }}</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
             <tbody>
               <tr v-for="customer in customers.data.value" :key="customer.id">
                 <td>{{ customer.id }}</td>
                 <th scope="row">{{ customer.name }}</th>
-                <td><span class="type-pill">{{ customer.type }}</span></td>
+                <td><span class="type-pill">{{ customerTypeLabel(customer.type) }}</span></td>
                 <td class="row-actions">
-                  <button type="button" @click="viewHistory(customer)">History</button>
-                  <button type="button" @click="edit(customer)">Edit</button>
-                  <button type="button" :disabled="saving" @click="remove(customer)">Delete</button>
+                  <button type="button" @click="viewHistory(customer)">{{ t('common.history') }}</button>
+                  <button type="button" @click="edit(customer)">{{ t('common.edit') }}</button>
+                  <button type="button" :disabled="saving" @click="remove(customer)">{{ t('common.delete') }}</button>
                 </td>
               </tr>
             </tbody>
           </table>
           <p v-if="!customers.loading.value && !customers.error.value && customers.data.value.length === 0" class="empty-state">
-            No customer yet. Add the first one.
+            {{ t('customers.empty') }}
           </p>
         </div>
       </div>
@@ -181,11 +189,11 @@ export default {
         <div class="history-header">
           <div>
             <span class="card-kicker">{{ "GET /api/customers/" + historyCustomer.id + "/orders" }}</span>
-            <h2>{{ historyCustomer.name }} · Order history</h2>
+            <h2>{{ historyCustomer.name }} · {{ t('customers.historyTitle') }}</h2>
           </div>
           <div class="history-actions">
-            <span class="page-count">{{ historyLoading ? "Loading…" : plural(historyOrders.length, "order") }}</span>
-            <button class="button-light" type="button" @click="closeHistory">Close</button>
+            <span class="page-count">{{ historyLoading ? t('common.loading') : pluralCount(historyOrders.length, "order") }}</span>
+            <button class="button-light" type="button" @click="closeHistory">{{ t('common.close') }}</button>
           </div>
         </div>
         <ErrorBanner v-if="historyError" :error="historyError" retry @retry="viewHistory(historyCustomer)" />
@@ -193,17 +201,17 @@ export default {
           <caption>Orders for {{ historyCustomer.name }} (newest first)</caption>
           <thead>
             <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Status</th>
-              <th scope="col">Created</th>
-              <th scope="col">Cups</th>
-              <th scope="col">Total</th>
+              <th scope="col">{{ t('orders.colOrder') }}</th>
+              <th scope="col">{{ t('orders.colStatus') }}</th>
+              <th scope="col">{{ t('orders.colCreated') }}</th>
+              <th scope="col">{{ t('orders.colCups') }}</th>
+              <th scope="col">{{ t('orders.colTotal') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="order in historyOrders" :key="order.id">
               <th scope="row">#{{ order.id }}</th>
-              <td><span class="type-pill">{{ order.status }}</span></td>
+              <td><span class="type-pill">{{ statusLabel(order.status) }}</span></td>
               <td>{{ formatDateTime(order.createdAt) }}</td>
               <td>
                 <span v-if="!order.cups?.length">—</span>
@@ -216,7 +224,7 @@ export default {
             </tr>
           </tbody>
         </table>
-        <p v-else-if="!historyLoading" class="empty-state">No orders yet for this customer.</p>
+        <p v-else-if="!historyLoading" class="empty-state">{{ t('customers.historyEmpty') }}</p>
       </section>
     </section>
   `,
