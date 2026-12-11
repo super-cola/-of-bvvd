@@ -44,22 +44,36 @@ For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` f
 
 ## Team discussion
 
-Before submission, add the team's own 3–5-line answer below each question.
+Technical notes for the team's review. Questions 6, 7 and 9 still need the team's account of its work.
 
-1. Why does the server compute each cup's price when the frontend sends the drink and toppings?
-2. Why use `ddl-auto=validate`? What would `create` do to the shop's existing data?
-3. Why store `PAID` as text? How does that affect work in Metabase?
-4. What are the limitations of storing toppings as comma-separated text? How would you remodel them?
-5. Why return DTOs to the frontend instead of JPA entities?
-6. Which Project 1 classes did we reuse unchanged, which did we adapt, and why?
-7. How did we work in parallel? What was our most difficult merge conflict, and how did we resolve it?
-8. When the API stops but the frontend stays open, what happens on the menu page? What is CORS?
-9. Which parts of the course frontend did we keep, modify or rewrite, and why?
-10. How could a company publish the frontend and API together when they run on different ports?
+## Do you understand?
 
-## A's classroom commits
+1. The frontend sends `drinkId` and `toppings`, but never the price. Why does the server compute the price of a cup?
 
-| Class on 7 December 2026 (China time) | Commit | Change |
-| --- | --- | --- |
-| S1, 08:30–10:05 | `f634600` | Set up Maven and the Spring Boot application. |
-| S2, 14:00–15:35 | `acf92aa` | Map drinks, toppings and customers to the database. |
+2. Why do we use `ddl-auto=validate` instead of `create`? What would `create` do to the shop's existing data?
+
+   The course SQL already creates the PostgreSQL tables and loads the initial data.
+   With `validate`, Hibernate checks our Java mappings against those tables at startup without changing them.
+   With `create`, Hibernate drops and recreates the tables it manages, so existing customers and orders could be lost.
+
+3. Why do we store `PAID` as text instead of a number? How does this affect reporting in Metabase?
+
+4. Why is it a problem to store a cup's toppings as a single string such as `PEARL,PUDDING`? How could we improve the database design?
+
+5. Why do we send DTOs to the frontend instead of returning our database entities?
+
+6. Which classes from Project 1 did we reuse unchanged? Which did we change, and why?
+
+7. What helped us work in parallel? What was our biggest merge conflict, and how did we resolve it?
+
+8. What happens if we stop the API, keep the frontend open, and click Menu? What is CORS?
+
+   The frontend stays open, but it cannot fetch fresh menu data while the API is down.
+   That is a connection problem, not a CORS restriction.
+   CORS lets the API tell the browser which other origins may read its responses.
+   Our frontend uses port 5500 and our API uses port 8080, so the browser treats them as different origins.
+
+9. Did we keep, modify, or rewrite the provided frontend? Why?
+
+10. The API and the frontend run on different ports. How could a company make both available through one website?
+
