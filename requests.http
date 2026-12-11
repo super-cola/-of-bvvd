@@ -161,3 +161,16 @@ Content-Type: application/json
 
 ### An order that does not exist (404 UNKNOWN_ORDER)
 GET {{baseUrl}}/orders/99999
+
+### ============================================================
+### Bonus endpoints
+### ============================================================
+
+### Bonus: revenue and paid order count report (200 OK)
+GET {{baseUrl}}/report
+
+### Bonus: customer order history, newest first (200 OK)
+GET {{baseUrl}}/customers/{{createOrderCustomer.response.body.$.id}}/orders
+
+### Bonus: unknown customer order history (404 UNKNOWN_CUSTOMER)
+GET {{baseUrl}}/customers/999999/orders

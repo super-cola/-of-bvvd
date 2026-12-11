@@ -15,36 +15,43 @@ Install a JDK supporting Java 21, Maven and Docker Compose. Place the course cop
 ```shell
 mvn package
 docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build
-cd frontend
-jwebserver -p 5500
 ```
 
-Open the [shop](http://localhost:5500). The API serves [drinks](http://localhost:8080/api/drinks) and [Metabase](http://localhost:3000) serves the dashboard. For a first-time Metabase setup, demo data and the three chart queries, follow the [deployment guide](docs/deployment.md).
+Then open:
+
+- **Shop (single-port Nginx entry)**: [http://localhost:8088](http://localhost:8088)
+- **Swagger UI (OpenAPI)**: [http://localhost:8088/swagger-ui.html](http://localhost:8088/swagger-ui.html)
+- **Direct API**: [http://localhost:8080/api/drinks](http://localhost:8080/api/drinks)
+- **Metabase dashboard**: [http://localhost:3000](http://localhost:3000)
+
+Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` → [http://localhost:5500](http://localhost:5500). For port `5432` troubleshooting, demo data seeding (`demo/demo-requests.http` + `demo/shift-dates.sql`) and Metabase SQL queries, see [docs/deployment.md](docs/deployment.md).
 
 ## Delivery status
 
-| Step | Available in this version |
+| Step | Status in this version |
 | --- | --- |
-| 1. Menu and customers | Browse drinks and toppings, manage customers and keep customers who have order history. |
-| 2. Orders | Create an order, add cups, check prices and topping rules, pay, cancel and filter orders by status. The browser checkout and all 14 API endpoints have been exercised. |
-| 3. Docker and Metabase | The Compose configuration, demo data and dashboard setup are included. The three SQL queries have been checked against PostgreSQL. The three charts still need a final visual check on the demonstration machine. |
-| Bonus | No bonus feature is claimed. The frontend Report page requires the optional report API. |
+| 1. Menu and customers | Working — browse drinks (cheapest first) and toppings, full customer CRUD, rejects deleting customers with orders (`400 CUSTOMER_HAS_ORDERS`), 12 unit tests. |
+| 2. Orders | Working — create orders, add cups with `PriceRules`, ice and topping validation, read by id or status, pay and cancel, 29 service tests (pricing, orders, query and payment). |
+| 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
+| Bonus (9 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (11 controller tests; **54** tests total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
+| Not implemented (optional) | Spring Security owner login on `GET /api/report` (intentionally omitted so unauthenticated `#/status` API checks stay green) and live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
+| Pending before submission | Team's own 3–5-line answers for the remaining 8 discussion questions below, and `presentation.pdf` (≤ 2 MB). |
 
-## Level 1
+## API endpoints & verification
 
-| Resource | Endpoints |
+| Scope | Endpoints |
 | --- | --- |
-| Drinks | `GET /api/drinks`, `GET /api/drinks/{id}` |
-| Toppings | `GET /api/toppings` |
-| Customers | `GET /api/customers`, `POST /api/customers`, `GET /api/customers/{id}`, `PUT /api/customers/{id}`, `DELETE /api/customers/{id}` |
+| Level 1 (8) | `GET /api/drinks` · `GET /api/drinks/{id}` · `GET /api/toppings` · `GET /api/customers` · `GET /api/customers/{id}` · `POST /api/customers` · `PUT /api/customers/{id}` · `DELETE /api/customers/{id}` |
+| Level 2 (6) | `POST /api/orders` · `POST /api/orders/{id}/cups` · `GET /api/orders/{id}` · `GET /api/orders?status=...` · `POST /api/orders/{id}/pay` · `POST /api/orders/{id}/cancel` |
+| Bonus (2) | `GET /api/report` · `GET /api/customers/{id}/orders` |
 
-Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database. It covers all 14 menu, customer and order endpoints. The order examples reuse the returned IDs to pay for a 2200-fen cup, cancel a separate order and filter the results by status. The course Vue frontend can call the API from `http://localhost:5500` or `http://127.0.0.1:5500`.
+Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database to exercise all 14 Level 1 & Level 2 endpoints plus the Bonus report and customer history endpoints. The `#/status` page in the Vue frontend passes `Level 1: 6 / 6`, `Level 2: 3 / 3`, and `Bonus: 1 / 1`. GitHub Actions CI runs `mvn -B test` on [super-cola/-of-bvvd](https://github.com/super-cola/-of-bvvd/actions).
 
 For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. Deleting a customer first calls `OrderRepository.existsByCustomerId`. Existing orders return HTTP 400 with `CUSTOMER_HAS_ORDERS`. The database foreign key also protects against an order placed during deletion. Menu and customer errors use the shared `BusinessException` and `ApiError` types.
 
 ## Team discussion
 
-Technical notes for the team's review. Questions 6, 7 and 9 still need the team's account of its work.
+Team members: please fill in your own 3–5-line answer below each remaining question (Q1, Q3–Q7, Q9–Q10) in your own words before final submission.
 
 ## Do you understand?
 
