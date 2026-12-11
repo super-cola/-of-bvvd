@@ -7,6 +7,7 @@
 import { computed, onMounted, ref } from "vue";
 import { send } from "../api.js";
 import { API_URL } from "../config.js";
+import { t } from "../i18n.js";
 
 // Read-only checks of the contract: only GET requests, nothing changes in your database.
 
@@ -103,16 +104,16 @@ export default {
     }));
     const allDone = computed(() => results.value.every((result) => result.state === "done"));
 
-    return { results, running, runAll, summary, allDone, API_URL };
+    return { results, running, runAll, summary, allDone, API_URL, t };
   },
   template: `
     <section class="page" aria-labelledby="status-title">
       <div class="page-intro">
         <div>
-          <h1 id="status-title">Is my API ready?</h1>
-          <p>The GET requests of the contract, sent to <code class="contract-hint">{{ API_URL }}</code>. Nothing is written in your database.</p>
+          <h1 id="status-title">{{ t('status.title') }}</h1>
+          <p>{{ t('status.subtitle') }} <code class="contract-hint">{{ API_URL }}</code>. {{ t('status.readonly') }}</p>
         </div>
-        <button class="button-dark" type="button" :disabled="running" @click="runAll">Run again <span aria-hidden="true">↻</span></button>
+        <button class="button-dark" type="button" :disabled="running" @click="runAll">{{ t('status.runAgain') }} <span aria-hidden="true">↻</span></button>
       </div>
 
       <div class="card">
