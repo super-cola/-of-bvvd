@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.bubbletea.dto.AddCupRequest;
 import com.bubbletea.dto.CupResponse;
+import com.bubbletea.dto.OrderResponse;
 import com.bubbletea.exception.BusinessException;
 import com.bubbletea.model.Cup;
 import com.bubbletea.model.Drink;
@@ -113,5 +114,53 @@ class OrderServiceTest {
         assertEquals(1900, cup.priceFen()); // 1400 + 300 (size L) + 200
         assertEquals(List.of("PEARL"), cup.toppings());
         assertEquals("Classic Milk Tea", cup.drinkName());
+    }
+
+    @Test
+    void readingAnUnknownOrderFails() {
+        when(orders.findById(999L)).thenReturn(Optional.empty());
+
+        BusinessException error = assertThrows(BusinessException.class,
+                () -> service.getOrder(999L));
+
+        assertEquals(404, error.getStatus());
+        assertEquals("UNKNOWN_ORDER", error.getError());
+    }
+
+    @Test
+    void anOrderComesBackWithItsCupsAndTheirDrinkNames() {
+        Order order = new Order(1L);
+        when(orders.findById(1L)).thenReturn(Optional.of(order));
+        when(cups.findByOrderIdOrderByIdAsc(1L)).thenReturn(List.of(
+                new Cup(1L, "D01", Size.L, Ice.LESS, "PEARL,PUDDING", 2200),
+                new Cup(1L, "D05", Size.M, Ice.NORMAL, "", 2100)));
+        Drink d01 = mock(Drink.class);
+        when(d01.getId()).thenReturn("D01");
+        when(d01.getName()).thenReturn("Classic Milk Tea");
+        Drink d05 = mock(Drink.class);
+        when(d05.getId()).thenReturn("D05");
+        when(d05.getName()).thenReturn("Grapefruit Smoothie");
+        when(drinks.findAllById(any())).thenReturn(List.of(d01, d05));
+
+        OrderResponse response = service.getOrder(1L);
+
+        assertEquals(OrderStatus.NEW, response.status());
+        assertEquals(2, response.cups().size());
+        assertEquals("Classic Milk Tea", response.cups().get(0).drinkName());
+        assertEquals("Grapefruit Smoothie", response.cups().get(1).drinkName());
+        assertEquals(2200, response.cups().get(0).priceFen());
+    }
+
+    @Test
+    void anEmptyToppingTextBecomesAnEmptyList() {
+        Order order = new Order(1L);
+        when(orders.findById(1L)).thenReturn(Optional.of(order));
+        when(cups.findByOrderIdOrderByIdAsc(1L)).thenReturn(List.of(
+                new Cup(1L, "D05", Size.M, Ice.NORMAL, "", 2100)));
+        when(drinks.findAllById(any())).thenReturn(List.of());
+
+        OrderResponse response = service.getOrder(1L);
+
+        assertEquals(List.of(), response.cups().get(0).toppings());
     }
 }
