@@ -32,32 +32,42 @@ docker tag docker.m.daocloud.io/metabase/metabase:latest metabase/metabase:lates
 
 docker pull docker.m.daocloud.io/library/eclipse-temurin:21-jre
 docker tag docker.m.daocloud.io/library/eclipse-temurin:21-jre eclipse-temurin:21-jre
+
+docker pull docker.m.daocloud.io/library/nginx:alpine
+docker tag docker.m.daocloud.io/library/nginx:alpine nginx:alpine
 ```
 
 ## 4. Start, Rebuild, and Stop
 
-### Build and start all backend services (`db`, `metabase`, `api`)
+### Build and start the full stack (`db`, `metabase`, `api`, `nginx`)
 
 ```bash
 mvn -DskipTests package
 docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build
 ```
 
-Check container status and API health:
+Check container status and endpoints:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.api.yml ps
-curl -s http://localhost:8080/api/drinks
+curl -s http://localhost:8088/api/drinks
+curl -s http://localhost:8088/api/report
 ```
 
-### Start the frontend (static files)
+- **Shop (single-port Nginx entry)**: `http://localhost:8088` (proxies `/api/`, `/swagger-ui/`, and `/v3/api-docs` to `api:8080`)
+- **Swagger UI**: `http://localhost:8088/swagger-ui.html` (or `http://localhost:8080/swagger-ui.html`)
+- **Metabase**: `http://localhost:3000`
+
+### Optional: serve the frontend standalone (`jwebserver`)
+
+If you prefer running the static frontend outside Nginx on port `5500`:
 
 ```bash
 cd frontend
 jwebserver -p 5500
 ```
 
-Open `http://localhost:5500`.
+Open `http://localhost:5500` (calls `http://localhost:8080/api`).
 
 ### Safe stop and start (preserving data)
 
@@ -155,15 +165,13 @@ Below is the condensed startup snippet ready to include in the root `README.md`:
 # 1. Stop local Homebrew Postgres if it occupies port 5432
 brew services stop postgresql@16
 
-# 2. Build the Spring Boot jar and start db + metabase + api containers
+# 2. Build the Spring Boot jar and start db + metabase + api + nginx containers
 mvn -DskipTests package
 docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build
-
-# 3. Serve the frontend on http://localhost:5500
-cd frontend && jwebserver -p 5500
 ```
 
-- API: `http://localhost:8080/api`
-- Frontend: `http://localhost:5500`
+- Shop (Nginx single address): `http://localhost:8088` (proxies `/api` to `api:8080`)
+- Swagger UI: `http://localhost:8088/swagger-ui.html` (or `http://localhost:8080/swagger-ui.html`)
+- API directly: `http://localhost:8080/api`
 - Metabase (`v0.65.8.2`): `http://localhost:3000` (DB host `db`, port `5432`, database `bubbletea`, user/pass `bubble`)
 - Use `docker compose -f docker-compose.yml -f docker-compose.api.yml stop` instead of `down` to keep database and Metabase data.
