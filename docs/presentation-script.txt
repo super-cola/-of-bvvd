@@ -1,0 +1,42 @@
+﻿BUBBLE & CO
+Five-minute presentation script
+Aligned with the 11-slide PDF at 66d0c06. Bracketed directions are for rehearsal.
+
+A / Sisyphus — Slides 1–4 — 0:00–1:15
+
+Slide 1
+Hello, everyone. We’re Sisyphus, Johney, and Simon. This is Bubble & Co, a simple ordering and sales tool for your bubble tea shop.
+
+Slide 2
+Think about the lunch rush. The line gets longer, and it’s easy to mix up ice levels or toppings. At the end of the day, it can also be hard to tell which drinks sold best.
+
+Slides 3–4
+With Bubble & Co, a customer chooses a drink, size, ice, and toppings on one screen. The shop applies its rules, calculates the price, and keeps the paid order. That same order data goes into the owner’s dashboard. I built the menu and customer part. Johney will show you how an order moves through the shop.
+
+B / Johney — Slides 5–8 — 1:15–3:20
+
+Slides 5–6
+I worked on orders and cup pricing. When we add a cup, the app checks the choice and works out the price. We each built one part, then brought the pieces together and tested them.
+
+Slide 7  [Open Counter. Select Bob Zhang. Add two Classic Milk Teas.]
+Let’s take an order for Bob. I’ll add a medium Classic Milk Tea and a large one with pearl. The cups cost fourteen and nineteen yuan, so the subtotal is thirty-three yuan.
+
+Slide 8  [Open the order, click Pay, then show the receipt.]
+At checkout, the shop applies its best discount. Here DUO wins, so the cheapest cup is half price. Bob saves seven yuan and pays twenty-six. The receipt shows the discount and confirms the order is paid. Simon will show what the owner can see.
+
+C / Simon — Slides 9–11 — 3:20–4:50
+
+Slide 9  [Show the Metabase dashboard, then the signed-in Report tab if time allows.]
+I worked on payment and reporting. On this dashboard, the owner can see revenue by day, the five best-selling drinks, and how many orders are in each status. The shop’s Report page also has an owner sign-in for the sales summary.
+
+Slide 10  [Show Bob’s suggestion in Counter if the tab is ready.]
+We also built a recommendation prototype for the cashier. For a returning customer like Bob, it suggests a drink and toppings based on paid orders. The cashier can open that drink and change the choices before adding it. When the AI service is available, it helps pick from those past choices. A first-time guest gets a suggestion from the menu.
+
+Slide 11
+With Bubble & Co, customers can order and pay, and the owner can see what sold. Thank you. We’re happy to take questions.
+
+REHEARSAL CUES  (DO NOT READ ALOUD)
+• Prepare Bob Zhang as a returning REGULAR customer and start with an empty cart. Use NORMAL ice for both cups. Add no topping to the medium cup and PEARL to the large cup. Check the receipt shows 33.00 subtotal, 7.00 discount and 26.00 paid.
+• Open Counter, the Metabase dashboard and a signed-in owner Report tab before the talk. Use the new order’s receipt instead of relying on the sample order number on slide 8.
+• Demo the AI option live only after rehearsing it with a configured key. If the recommendation is labeled as based on past paid orders, say “This suggestion comes from Bob’s order history.” Keep the demonstration moving.
+• A handles the first slide changes, B controls ordering and payment, and C opens the dashboard and closes. Finish speaking around 4:50 to leave ten seconds for transitions.
