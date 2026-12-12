@@ -8,6 +8,7 @@ services:
       # The jar reads credentials from application.properties; only the host
       # changes inside the compose network (db instead of localhost).
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bubbletea
+      BUBBLETEA_OWNER_PASSWORD: ${BUBBLETEA_OWNER_PASSWORD:-}
     depends_on:
       - db
     restart: unless-stopped

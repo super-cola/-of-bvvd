@@ -166,8 +166,12 @@ GET {{baseUrl}}/orders/99999
 ### Bonus endpoints
 ### ============================================================
 
-### Bonus: revenue and paid order count report (200 OK)
+### Bonus: an anonymous report request returns 401 OWNER_AUTH_REQUIRED
 GET {{baseUrl}}/report
+
+### Bonus: owner report (200 OK with the password in this process's environment)
+GET {{baseUrl}}/report
+Authorization: Basic owner {{$processEnv BUBBLETEA_OWNER_PASSWORD}}
 
 ### Bonus: customer order history, newest first (200 OK)
 GET {{baseUrl}}/customers/{{createOrderCustomer.response.body.$.id}}/orders

@@ -5,7 +5,7 @@
 // To change it: You do not need to change this page. Use it to test your API.
 // ------------------------------------------------------------------
 import { computed, onMounted, ref } from "vue";
-import { send } from "../api.js";
+import { api, send } from "../api.js";
 import { API_URL } from "../config.js";
 import { t } from "../i18n.js";
 
@@ -57,15 +57,15 @@ const CHECKS = [
     problem: (orders) => listProblem(orders, "order", ["id", "status"])
       || (orders.every((order) => order.status === "PAID") ? "" : "an order is not PAID") },
   { level: "Level 2", path: "/orders/999999", expected: "404 UNKNOWN_ORDER", error: [404, "UNKNOWN_ORDER"] },
-  { level: "Bonus", path: "/report", expected: "200, revenueFen and paidOrders",
-    problem: (report) => objectProblem(report, ["revenueFen", "paidOrders"]) },
+  { level: "Bonus", path: "/report", expected: "401 OWNER_AUTH_REQUIRED",
+    request: () => api.report(), error: [401, "OWNER_AUTH_REQUIRED"] },
 ];
 
 const LEVELS = ["Level 1", "Level 2", "Bonus"];
 
 async function runCheck(check) {
   try {
-    const data = await send("GET", check.path);
+    const data = await (check.request ? check.request() : send("GET", check.path));
     if (check.error) {
       return { passed: false, answer: "200: it should be an error" };
     }

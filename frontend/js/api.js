@@ -18,9 +18,9 @@ const HINTS = {
   500: "Server error. Read the terminal of your API: the real message is there.",
 };
 
-export async function send(method, path, body) {
+export async function send(method, path, body, headers) {
   const request = `${method} /api${path}`;
-  const response = await callApi(method, path, body, request);
+  const response = await callApi(method, path, body, request, headers);
   const data = await readJson(response, request);
   if (!response.ok) {
     throw toApiError(request, response.status, data);
@@ -28,10 +28,10 @@ export async function send(method, path, body) {
   return data;
 }
 
-async function callApi(method, path, body, request) {
-  const options = { method };
+async function callApi(method, path, body, request, headers) {
+  const options = { method, headers };
   if (body !== undefined) {
-    options.headers = { "Content-Type": "application/json" };
+    options.headers = { ...headers, "Content-Type": "application/json" };
     options.body = JSON.stringify(body);
   }
   try {
@@ -91,5 +91,12 @@ export const api = {
   payOrder: (id) => send("POST", `/orders/${id}/pay`),
   cancelOrder: (id) => send("POST", `/orders/${id}/cancel`),
 
-  report: () => send("GET", "/report"),
+  report: (password) => {
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
+    if (password !== undefined) {
+      const bytes = new TextEncoder().encode(`owner:${password}`);
+      headers.Authorization = "Basic " + btoa(String.fromCharCode(...bytes));
+    }
+    return send("GET", "/report", undefined, headers);
+  },
 };

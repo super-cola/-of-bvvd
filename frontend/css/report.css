@@ -1,5 +1,19 @@
 /* The report page: js/pages/ReportPage.js */
 
+.owner-sign-in {
+  display: grid;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.owner-sign-in h2 {
+  margin: 0;
+}
+
+.owner-sign-in button {
+  justify-self: start;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

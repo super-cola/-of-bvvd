@@ -2,9 +2,8 @@
 // PAGE: Report (bonus), at #/report
 // What it does: The revenue and the best sellers.
 // It calls: GET /api/report · GET /api/orders?status=PAID (all the calls are in js/api.js)
-// To change it: Bonus: hide it in js/config.js if you do not write GET /api/report.
 // ------------------------------------------------------------------
-import { computed, onMounted } from "vue";
+import { computed, ref } from "vue";
 import { api } from "../api.js";
 import { formatFen } from "../format.js";
 import { pluralCount, t } from "../i18n.js";
@@ -30,6 +29,9 @@ export default {
   components: { DrinkImage, ErrorBanner },
   setup() {
     const report = useRequest(api.report);
+    const password = ref("");
+    const signedIn = ref(false);
+    let ownerPassword = "";
     const paidOrders = useRequest(() => api.orders("PAID"), []);
 
     const averageFen = computed(() => {
@@ -39,13 +41,38 @@ export default {
     const bestSellers = computed(() => countCupsByDrink(paidOrders.data.value).slice(0, BEST_SELLER_COUNT));
     const maxCups = computed(() => Math.max(1, ...bestSellers.value.map((drink) => drink.cups)));
 
-    function refresh() {
-      report.load();
-      paidOrders.load();
+    async function signIn() {
+      const enteredPassword = password.value;
+      await report.load(enteredPassword);
+      password.value = "";
+      if (!report.error.value) {
+        ownerPassword = enteredPassword;
+        signedIn.value = true;
+        await paidOrders.load();
+      }
     }
-    onMounted(refresh);
 
-    return { report, paidOrders, averageFen, bestSellers, maxCups, refresh, formatFen, pluralCount, t };
+    async function refresh() {
+      await report.load(ownerPassword);
+      if (report.error.value?.status === 401) {
+        signOut();
+      } else if (!report.error.value) {
+        await paidOrders.load();
+      }
+    }
+
+    function signOut() {
+      ownerPassword = "";
+      signedIn.value = false;
+      report.data.value = null;
+      paidOrders.data.value = [];
+      paidOrders.error.value = null;
+    }
+
+    return {
+      report, paidOrders, password, signedIn, signIn, signOut, refresh,
+      averageFen, bestSellers, maxCups, formatFen, pluralCount, t,
+    };
   },
   template: `
     <section class="page" aria-labelledby="report-title">
@@ -54,10 +81,25 @@ export default {
           <h1 id="report-title">{{ t('report.title') }}</h1>
           <p>{{ t('report.subtitle') }} <code class="contract-hint">GET /api/report</code></p>
         </div>
-        <button class="button-dark" type="button" :disabled="report.loading.value" @click="refresh">{{ t('report.refresh') }} <span aria-hidden="true">↻</span></button>
+        <div v-if="signedIn" class="form-actions">
+          <button class="button-dark" type="button" :disabled="report.loading.value || paidOrders.loading.value" @click="refresh">
+            {{ t('report.refresh') }} <span aria-hidden="true">↻</span>
+          </button>
+          <button class="button-light" type="button" :disabled="report.loading.value || paidOrders.loading.value" @click="signOut">
+            {{ t('report.signOut') }}
+          </button>
+        </div>
       </div>
 
       <ErrorBanner v-if="report.error.value" :error="report.error.value" />
+      <form v-if="!signedIn" class="card owner-sign-in" @submit.prevent="signIn" aria-labelledby="owner-sign-in-title">
+        <h2 id="owner-sign-in-title">{{ t('report.signIn') }}</h2>
+        <label for="owner-password">{{ t('report.password') }}</label>
+        <input id="owner-password" v-model="password" type="password" autocomplete="current-password" required :disabled="report.loading.value">
+        <button class="button-dark" type="submit" :disabled="report.loading.value">{{ t('report.signIn') }}</button>
+      </form>
+
+      <template v-else>
       <div class="metrics">
         <div class="metric"><span>{{ t('report.revenue') }}</span><strong>{{ formatFen(report.data.value?.revenueFen) }}</strong></div>
         <div class="metric"><span>{{ t('report.paidOrders') }}</span><strong>{{ report.data.value?.paidOrders ?? "—" }}</strong></div>
@@ -85,6 +127,7 @@ export default {
         </ol>
         <p v-if="!paidOrders.loading.value && !paidOrders.error.value && bestSellers.length === 0" class="empty-state">{{ t('report.empty') }}</p>
       </div>
+      </template>
     </section>
   `,
 };

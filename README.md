@@ -26,6 +26,10 @@ Then open:
 
 Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` → [http://localhost:5500](http://localhost:5500). For port `5432` troubleshooting, demo data seeding (`demo/demo-requests.http` + `demo/shift-dates.sql`) and Metabase SQL queries, see [docs/deployment.md](docs/deployment.md).
 
+## Owner report
+
+Set `BUBBLETEA_OWNER_PASSWORD` in the environment before starting the API or Compose. In the shop, open **Report** and enter that password. For REST Client, use Basic Auth with the username `owner`. Anonymous requests return `401 OWNER_AUTH_REQUIRED`. The report stays locked when no password is configured.
+
 ## Delivery status
 
 | Step | Status in this version |
@@ -33,8 +37,9 @@ Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` 
 | 1. Menu and customers | Working — browse drinks (cheapest first) and toppings, full customer CRUD, rejects deleting customers with orders (`400 CUSTOMER_HAS_ORDERS`), 12 unit tests. |
 | 2. Orders | Working — create orders, add cups with `PriceRules`, ice and topping validation, read by id or status, pay and cancel, 29 service tests (pricing, orders, query and payment). |
 | 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
-| Bonus (9 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (11 controller tests; **54** tests total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
-| Not implemented (optional) | Spring Security owner login on `GET /api/report` (intentionally omitted so unauthenticated `#/status` API checks stay green) and live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
+| Bonus (10 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (14 controller tests, **57** total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
+| Owner report access | Spring Security restricts `GET /api/report` to the owner. The Report page provides sign-in and sign-out. |
+| Not implemented (optional) | Live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
 | Pending before submission | Final team rehearsal and Plan B demo video (`presentation.pdf` delivered at 1.06 MB). |
 
 ## API endpoints & verification
@@ -45,7 +50,7 @@ Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` 
 | Level 2 (6) | `POST /api/orders` · `POST /api/orders/{id}/cups` · `GET /api/orders/{id}` · `GET /api/orders?status=...` · `POST /api/orders/{id}/pay` · `POST /api/orders/{id}/cancel` |
 | Bonus (2) | `GET /api/report` · `GET /api/customers/{id}/orders` |
 
-Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database to exercise all 14 Level 1 & Level 2 endpoints plus the Bonus report and customer history endpoints. The `#/status` page in the Vue frontend passes `Level 1: 6 / 6`, `Level 2: 3 / 3`, and `Bonus: 1 / 1`. GitHub Actions CI runs `mvn -B test` on [super-cola/-of-bvvd](https://github.com/super-cola/-of-bvvd/actions).
+Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database to exercise all 14 Level 1 & Level 2 endpoints plus the Bonus report and customer history endpoints. The `#/status` page in the Vue frontend passes `Level 1: 6 / 6`, `Level 2: 3 / 3`, and `Bonus: 1 / 1` (the anonymous report request is expected to return `401`). GitHub Actions CI runs `mvn -B test` on [super-cola/-of-bvvd](https://github.com/super-cola/-of-bvvd/actions).
 
 For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. Deleting a customer first calls `OrderRepository.existsByCustomerId`. Existing orders return HTTP 400 with `CUSTOMER_HAS_ORDERS`. The database foreign key also protects against an order placed during deletion. Menu and customer errors use the shared `BusinessException` and `ApiError` types.
 
