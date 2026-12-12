@@ -28,7 +28,13 @@ Optional standalone frontend without Nginx: `cd frontend && jwebserver -p 5500` 
 
 ## Owner report
 
-Set `BUBBLETEA_OWNER_PASSWORD` in the environment before starting the API or Compose. In the shop, open **Report** and enter that password. For REST Client, use Basic Auth with the username `owner`. Anonymous requests return `401 OWNER_AUTH_REQUIRED`. The report stays locked when no password is configured.
+Set `BUBBLETEA_OWNER_PASSWORD` in the environment before starting the API or Compose. In the shop, open **Report** and enter that password. In REST Client or Swagger's **Authorize** dialog, use Basic Auth with the username `owner`. Anonymous requests return `401 OWNER_AUTH_REQUIRED`. The report stays locked when no password is configured.
+
+## Drink suggestions
+
+In **Counter**, choose a customer and click **Suggest a drink**. The shop recommends a drink with toppings from paid orders and lets you open it for customization. A customer with no paid history gets a menu recommendation. The payment API still selects the best promotion. DUO applies to orders with at least two cups and discounts half the price of the cheapest cup.
+
+Set `BUBBLETEA_AI_API_KEY` before starting the API or Compose to enable [DeepSeek](https://api-docs.deepseek.com/). `BUBBLETEA_AI_MODEL` defaults to `deepseek-flash`. If the key is absent or the provider is unavailable, recommendations come from the customer's paid history or the menu. The response indicates its source as `AI`, `HISTORY`, or `MENU`. The request to DeepSeek uses drink and topping choices without customer names or IDs.
 
 ## Delivery status
 
@@ -37,9 +43,7 @@ Set `BUBBLETEA_OWNER_PASSWORD` in the environment before starting the API or Com
 | 1. Menu and customers | Working — browse drinks (cheapest first) and toppings, full customer CRUD, rejects deleting customers with orders (`400 CUSTOMER_HAS_ORDERS`), 12 unit tests. |
 | 2. Orders | Working — create orders, add cups with `PriceRules`, ice and topping validation, read by id or status, pay and cancel, 29 service tests (pricing, orders, query and payment). |
 | 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
-| Bonus (10 / 11 implemented) | Working — Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (14 controller tests, **57** total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, and `English / 中文` bilingual toggle. |
-| Owner report access | Spring Security restricts `GET /api/report` to the owner. The Report page provides sign-in and sign-out. |
-| Not implemented (optional) | Live LLM API prototype (`GET /api/customers/{id}/suggestion`). |
+| Bonus (11 / 11 implemented) | Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (14 controller tests, **65** total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, `English / 中文` bilingual toggle, Spring Security owner sign-in for the report, and drink suggestions from paid order history with optional DeepSeek recommendations. |
 | Pending before submission | Final team rehearsal and Plan B demo video (`presentation.pdf` delivered at 1.06 MB). |
 
 ## API endpoints & verification
@@ -48,9 +52,9 @@ Set `BUBBLETEA_OWNER_PASSWORD` in the environment before starting the API or Com
 | --- | --- |
 | Level 1 (8) | `GET /api/drinks` · `GET /api/drinks/{id}` · `GET /api/toppings` · `GET /api/customers` · `GET /api/customers/{id}` · `POST /api/customers` · `PUT /api/customers/{id}` · `DELETE /api/customers/{id}` |
 | Level 2 (6) | `POST /api/orders` · `POST /api/orders/{id}/cups` · `GET /api/orders/{id}` · `GET /api/orders?status=...` · `POST /api/orders/{id}/pay` · `POST /api/orders/{id}/cancel` |
-| Bonus (2) | `GET /api/report` · `GET /api/customers/{id}/orders` |
+| Bonus (3) | `GET /api/report` (owner only) · `GET /api/customers/{id}/orders` · `GET /api/customers/{id}/suggestion` |
 
-Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database to exercise all 14 Level 1 & Level 2 endpoints plus the Bonus report and customer history endpoints. The `#/status` page in the Vue frontend passes `Level 1: 6 / 6`, `Level 2: 3 / 3`, and `Bonus: 1 / 1` (the anonymous report request is expected to return `401`). GitHub Actions CI runs `mvn -B test` on [super-cola/-of-bvvd](https://github.com/super-cola/-of-bvvd/actions).
+Run [requests.http](requests.http) from top to bottom in VS Code REST Client against a local demo database to exercise all 14 Level 1 & Level 2 endpoints plus the Bonus report, customer history, and drink suggestion endpoints. The `#/status` page in the Vue frontend passes `Level 1: 6 / 6`, `Level 2: 3 / 3`, and `Bonus: 1 / 1` (the anonymous report request is expected to return `401`). GitHub Actions CI runs `mvn -B test` on [super-cola/-of-bvvd](https://github.com/super-cola/-of-bvvd/actions).
 
 For orders, reuse `com.bubbletea.service.PriceRules.priceLFen(DrinkKind, int)` for the L size. All prices are integer fen. Deleting a customer first calls `OrderRepository.existsByCustomerId`. Existing orders return HTTP 400 with `CUSTOMER_HAS_ORDERS`. The database foreign key also protects against an order placed during deletion. Menu and customer errors use the shared `BusinessException` and `ApiError` types.
 
@@ -106,7 +110,8 @@ All 10 questions below are answered together by the team for oral review.
    The frontend stays open, but it cannot fetch fresh menu data while the API is down.
    That is a connection problem, not a CORS restriction.
    CORS lets the API tell the browser which other origins may read its responses.
-   Our frontend uses port 5500 and our API uses port 8080, so the browser treats them as different origins.
+   Our standalone frontend uses port 5500 and the API uses port 8080, so the browser treats them as different origins.
+   With Nginx on port 8088, both share one origin and Nginx returns a gateway error if it cannot reach the API.
 
 9. Did we keep, modify, or rewrite the provided frontend? Why?
 

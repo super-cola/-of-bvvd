@@ -35,3 +35,4 @@ build/
 # Local files supplied by the course
 /docker-compose.yml
 /init.sql
+/.env

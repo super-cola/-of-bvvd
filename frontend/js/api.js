@@ -79,6 +79,7 @@ export const api = {
   toppings: () => send("GET", "/toppings"),
 
   customers: () => send("GET", "/customers"),
+  suggestion: (id) => send("GET", `/customers/${id}/suggestion`),
   customer: (id) => send("GET", `/customers/${id}`),
   createCustomer: (customer) => send("POST", "/customers", customer),
   updateCustomer: (id, customer) => send("PUT", `/customers/${id}`, customer),

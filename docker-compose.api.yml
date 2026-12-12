@@ -9,6 +9,8 @@ services:
       # changes inside the compose network (db instead of localhost).
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bubbletea
       BUBBLETEA_OWNER_PASSWORD: ${BUBBLETEA_OWNER_PASSWORD:-}
+      BUBBLETEA_AI_API_KEY: ${BUBBLETEA_AI_API_KEY:-}
+      BUBBLETEA_AI_MODEL: ${BUBBLETEA_AI_MODEL:-deepseek-flash}
     depends_on:
       - db
     restart: unless-stopped

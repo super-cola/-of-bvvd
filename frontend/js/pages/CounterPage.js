@@ -4,7 +4,7 @@
 // It calls: GET /api/customers · GET /api/drinks · GET /api/toppings · POST /api/orders · POST /api/orders/{id}/cups · GET /api/orders/{id} · POST /api/orders/{id}/pay · POST /api/orders/{id}/cancel (all the calls are in js/api.js)
 // To change it: The biggest page. Change it step by step, and test after each change.
 // ------------------------------------------------------------------
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { api } from "../api.js";
 import { SHOP_NAME } from "../config.js";
 import { ICE_VALUES, SIZES, customerTypeLabel, describeCup, formatFen, iceLabel, kindLabel, statusLabel, toppingImage, toppingLabel } from "../format.js";
@@ -51,6 +51,7 @@ export default {
     const customers = useRequest(api.customers, []);
 
     const customerId = ref("");
+    const suggestion = useRequest(api.suggestion);
     const order = ref(null);
     const busy = ref(false);
     const orderError = ref(null);
@@ -66,8 +67,27 @@ export default {
     const customerName = computed(() =>
       customers.data.value.find((customer) => String(customer.id) === customerId.value)?.name ?? "");
 
-    function openCustomize(drink) {
-      Object.assign(choice, { drink, size: "M", ice: "NORMAL", toppings: [] });
+    const suggestedDrink = computed(() =>
+      drinks.data.value.find((drink) => drink.id === suggestion.data.value?.drinkId));
+
+    watch(customerId, () => {
+      suggestion.data.value = null;
+      suggestion.error.value = null;
+    });
+
+    function getSuggestion() {
+      suggestion.data.value = null;
+      return suggestion.load(customerId.value);
+    }
+
+    function customizeSuggestion() {
+      const availableToppings = new Set(toppings.data.value.map((topping) => topping.code));
+      const suggestedToppings = suggestion.data.value.toppings.filter((code) => availableToppings.has(code));
+      openCustomize(suggestedDrink.value, suggestedToppings);
+    }
+
+    function openCustomize(drink, toppingCodes = []) {
+      Object.assign(choice, { drink, size: "M", ice: "NORMAL", toppings: toppingCodes });
       cupError.value = null;
       customizeDialog.value.showModal();
     }
@@ -159,6 +179,7 @@ export default {
 
     return {
       SHOP_NAME, drinks, toppings, customers, customerId, customerName, order, cups, cupsTotal, isOpen, busy,
+      suggestion, suggestedDrink, getSuggestion, customizeSuggestion,
       orderError, cupError, choice, customizeDialog, cartDialog,
       openCustomize, addCup, pay, cancel, startNewOrder,
       ICE_VALUES, SIZES, customerTypeLabel, describeCup, formatFen, iceLabel, kindLabel, statusLabel, toppingImage, toppingLabel, linkTo, t,
@@ -175,18 +196,33 @@ export default {
 
       <div class="customer-bar">
         <label for="counter-customer">{{ t('counter.customer') }}</label>
-        <select id="counter-customer" v-model="customerId" :disabled="order !== null">
+        <select id="counter-customer" v-model="customerId" :disabled="order !== null || suggestion.loading.value">
           <option value="" disabled>{{ t('counter.chooseCustomer') }}</option>
           <option v-for="customer in customers.data.value" :key="customer.id" :value="String(customer.id)">
             {{ customer.name }} · {{ customerTypeLabel(customer.type) }}
           </option>
         </select>
         <a class="text-link" :href="linkTo('/customers')">{{ t('counter.newCustomer') }}</a>
+        <button type="button" class="button-light" :disabled="!customerId || suggestion.loading.value" @click="getSuggestion">
+          {{ t(suggestion.loading.value ? 'suggestion.loading' : 'suggestion.ask') }}
+        </button>
         <span v-if="order" class="customer-bar-order">{{ t('counter.orderWord') }} {{ order.id }} · <span class="status-pill" :data-status="order.status">{{ statusLabel(order.status) }}</span></span>
       </div>
 
       <ErrorBanner v-if="customers.error.value" :error="customers.error.value" retry @retry="customers.load" />
       <ErrorBanner v-if="drinks.error.value" :error="drinks.error.value" retry @retry="drinks.load" />
+      <ErrorBanner v-if="suggestion.error.value" :error="suggestion.error.value" retry @retry="getSuggestion" />
+
+      <div v-if="suggestion.data.value" class="customer-bar" aria-live="polite">
+        <strong>{{ suggestion.data.value.drinkName }}</strong>
+        <span v-if="suggestion.data.value.toppings.length">
+          {{ suggestion.data.value.toppings.map(toppingLabel).join(' · ') }}
+        </span>
+        <small>{{ t('suggestion.source.' + suggestion.data.value.source) }}</small>
+        <button v-if="suggestedDrink" type="button" class="button-dark" @click="customizeSuggestion">
+          {{ t('suggestion.customize') }}
+        </button>
+      </div>
 
       <div class="counter-grid">
         <button v-for="drink in drinks.data.value" :key="drink.id" class="counter-product" type="button" @click="openCustomize(drink)">

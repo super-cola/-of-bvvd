@@ -178,3 +178,9 @@ GET {{baseUrl}}/customers/{{createOrderCustomer.response.body.$.id}}/orders
 
 ### Bonus: unknown customer order history (404 UNKNOWN_CUSTOMER)
 GET {{baseUrl}}/customers/999999/orders
+
+### Bonus: suggestion after paying (200, drinkId, drinkName, toppings and source)
+GET {{baseUrl}}/customers/{{createOrderCustomer.response.body.$.id}}/suggestion
+
+### Bonus: unknown customer suggestion (404 UNKNOWN_CUSTOMER)
+GET {{baseUrl}}/customers/999999/suggestion

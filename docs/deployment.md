@@ -51,7 +51,7 @@ Check container status and endpoints:
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.api.yml ps
 curl -s http://localhost:8088/api/drinks
-curl -s http://localhost:8088/api/report
+curl -fsS -u owner http://localhost:8088/api/report  # Prompts for BUBBLETEA_OWNER_PASSWORD
 ```
 
 - **Shop (single-port Nginx entry)**: `http://localhost:8088` (proxies `/api/`, `/swagger-ui/`, and `/v3/api-docs` to `api:8080`)
