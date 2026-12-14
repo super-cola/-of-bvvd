@@ -44,7 +44,7 @@ Set `BUBBLETEA_AI_API_KEY` before starting the API or Compose to enable [DeepSee
 | 2. Orders | Working — create orders, add cups with `PriceRules`, ice and topping validation, read by id or status, pay and cancel, 29 service tests (pricing, orders, query and payment). |
 | 3. Docker and Metabase | Working — `Dockerfile` + `docker-compose.api.yml` (`api` + `nginx`), demo seed + `demo/shift-dates.sql`, verified `Bubble Tea` Metabase dashboard with 3 SQL charts. |
 | Bonus (11 / 11 implemented) | Promotions in `pay`, `GET /api/report`, `GET /api/customers/{id}/orders` + UI history panel, Swagger UI (`springdoc-openapi` 3.0.3), `@WebMvcTest` + `MockMvc` tests (14 controller tests, **65** total), GitHub Actions CI (`.github/workflows/ci.yml`), containerized frontend, Nginx `:8088` single-address proxy, `English / 中文` bilingual toggle, Spring Security owner sign-in for the report, and drink suggestions from paid order history with optional DeepSeek recommendations. |
-| Pending before submission | Final team rehearsal and Plan B demo video (`presentation.pdf` delivered at 1.20 MB). |
+| Pending before submission | Final team rehearsal and Plan B demo video (`presentation.pdf` delivered at 1.11 MB). |
 
 ## API endpoints & verification
 

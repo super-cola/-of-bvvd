@@ -1,42 +1,60 @@
 ﻿BUBBLE & CO
 Five-minute presentation script
-Aligned with the 11-slide PDF at 66d0c06. Bracketed directions are for rehearsal.
+Aligned with the revised 11-slide presentation.pdf (Bob DUO Order 21 screenshot + Session 18 AI layout).
+Bracketed directions are for rehearsal. Total spoken 501 words (~4:45 with live clicks, <= 5:00 hard stop).
 
-A / Sisyphus — Slides 1–4 — 0:00–1:15
+A / Sisyphus — Slides 1–6 — 0:00–1:40 (204 words)
 
-Slide 1
-Hello, everyone. We’re Sisyphus, Johney, and Simon. This is Bubble & Co, a simple ordering and sales tool for your bubble tea shop.
+Slide 1  [Stand straight, face the back row. Teammate clicks next.]
+Hello, everyone. We are team of bvvd — Sisyphus, Johney, and Simon. Today we present Bubble & Co, the app we built for your bubble tea shop.
 
 Slide 2
-Think about the lunch rush. The line gets longer, and it’s easy to mix up ice levels or toppings. At the end of the day, it can also be hard to tell which drinks sold best.
+Lunch rush brings three problems. First, long lines slow down your counter. Second, ice levels and toppings are easy to mix up. Third, you cannot see which drinks sell best. We built an app to fix all three.
 
-Slides 3–4
-With Bubble & Co, a customer chooses a drink, size, ice, and toppings on one screen. The shop applies its rules, calculates the price, and keeps the paid order. That same order data goes into the owner’s dashboard. I built the menu and customer part. Johney will show you how an order moves through the shop.
+Slide 3  [Point left to right across the 4 boxes]
+Here is how it helps your shop. First, customers pick a drink, size, ice, and toppings on screen. Second, shop rules check limits and pick the best discount. Third, every paid order is saved. Fourth, the owner sees daily sales and top drinks.
 
-B / Johney — Slides 5–8 — 1:15–3:20
+Slide 4  [Point left to right across the stack]
+Behind those steps is our stack. Customers use Vue 3 behind Nginx. Shop rules run in our Spring Boot API. PostgreSQL stores five tables, and Metabase shows your charts — all launched with one Docker Compose command.
 
-Slides 5–6
-I worked on orders and cup pricing. When we add a cup, the app checks the choice and works out the price. We each built one part, then brought the pieces together and tested them.
+Slide 5
+When someone taps 'Add cup', the screen sends JSON to POST /api/orders/1/cups. Our API checks the rules, computes the price in fen, saves it in PostgreSQL, and returns 201.
 
-Slide 7  [Open Counter. Select Bob Zhang. Add two Classic Milk Teas.]
-Let’s take an order for Bob. I’ll add a medium Classic Milk Tea and a large one with pearl. The cups cost fourteen and nineteen yuan, so the subtotal is thirty-three yuan.
+Slide 6
+We split work into three branches: menu, orders, and platform. We shared one Docker setup, 65 automated tests, and GitHub Actions CI. Now, Johney will show you the live demo.
 
-Slide 8  [Open the order, click Pay, then show the receipt.]
-At checkout, the shop applies its best discount. Here DUO wins, so the cheapest cup is half price. Bob saves seven yuan and pays twenty-six. The receipt shows the discount and confirms the order is paid. Simon will show what the owner can see.
+B / Johney — Slides 7–9 + Live Demo — 1:40–3:25 (130 words + ~35 s live clicks)
 
-C / Simon — Slides 9–11 — 3:20–4:50
+Slide 7
+Thank you, Sisyphus. Let us follow one customer order live, from the counter to your owner dashboard.
 
-Slide 9  [Show the Metabase dashboard, then the signed-in Report tab if time allows.]
-I worked on payment and reporting. On this dashboard, the owner can see revenue by day, the five best-selling drinks, and how many orders are in each status. The shop’s Report page also has an owner sign-in for the sales summary.
+[Switch to Browser Tab 1: http://localhost:8088 -> Counter. Select Bob Zhang. Add Medium Classic Milk Tea (Normal ice, no toppings) and Large Classic Milk Tea (Normal ice, PEARL). Click Pay to open the PAID DUO receipt (Slide 8 matches this Order 21 DUO flow).]
+Here is our live shop screen. Let us pick Bob Zhang. We add one medium Classic Milk Tea for fourteen yuan, and one large with pearls for nineteen. The backend checks every limit and computes the thirty-three yuan subtotal. Now we click Pay. Because Bob has two cups, our DUO rule makes the cheaper cup half price. Bob saves seven yuan and pays twenty-six.
 
-Slide 10  [Show Bob’s suggestion in Counter if the tab is ready.]
-We also built a recommendation prototype for the cashier. For a returning customer like Bob, it suggests a drink and toppings based on paid orders. The cashier can open that drink and change the choices before adding it. When the AI service is available, it helps pick from those past choices. A first-time guest gets a suggestion from the menu.
+[Plan B if live app fails — switch to Tab 4 video within 10 seconds:]
+"It does not work right now, so here is the video we recorded yesterday."
 
-Slide 11
-With Bubble & Co, customers can order and pay, and the owner can see what sold. Thank you. We’re happy to take questions.
+Slide 9  [Switch to Browser Tab 2: http://localhost:3000 Bubble Tea dashboard]
+Now look at your Metabase owner dashboard. On the left, Revenue per day tracks busy days. In the middle, Five best-selling drinks shows top cups sold. On the right, Orders per status tracks paid, new, and cancelled orders. Now Simon will present owner reports, our AI idea, and close.
+
+C / Simon — Pre-signed Report + Slides 10–11 — 3:25–4:45 (167 words + 1 tab switch)
+
+[Switch briefly to pre-signed Browser Tab 3: http://localhost:8088/#/report — DO NOT type password live.]
+Thank you, Johney. To protect your sales numbers, our Report page uses owner sign-in before showing live revenue and top drinks.
+
+Slide 10  [Advance to Slide 10; pause 1 second between each point]
+We also built a working AI drink suggestion prototype at the counter.
+Who uses it? Cashiers serving returning guests at the counter, such as Bob.
+What data? It reads past paid orders to pick favorite cups — or the menu for a new guest — without sending customer names or IDs to DeepSeek.
+What changes for your shop? One click on Suggest a drink pre-fills a favorite cup for customization and pairs cleanly with DUO deals, cutting counter line time.
+One honest limit: New guests only get menu picks until their first paid order — falling back to local history if AI is off — and our app still has no stock data.
+
+Slide 11  [Look at the back row, keep voice strong to the end]
+With Bubble & Co, customers order faster, rules stay safe on the server, and your sales are clear and protected. Thank you for listening. Do you have any questions?
 
 REHEARSAL CUES  (DO NOT READ ALOUD)
-• Prepare Bob Zhang as a returning REGULAR customer and start with an empty cart. Use NORMAL ice for both cups. Add no topping to the medium cup and PEARL to the large cup. Check the receipt shows 33.00 subtotal, 7.00 discount and 26.00 paid.
-• Open Counter, the Metabase dashboard and a signed-in owner Report tab before the talk. Use the new order’s receipt instead of relying on the sample order number on slide 8.
-• Demo the AI option live only after rehearsing it with a configured key. If the recommendation is labeled as based on past paid orders, say “This suggestion comes from Bob’s order history.” Keep the demonstration moving.
-• A handles the first slide changes, B controls ordering and payment, and C opens the dashboard and closes. Finish speaking around 4:50 to leave ten seconds for transitions.
+• Set BUBBLETEA_OWNER_PASSWORD (required for #/report) and optional BUBBLETEA_AI_API_KEY in local .env (never commit .env). Rebuild/start all 4 containers before demo day.
+• Prepare Bob Zhang as a returning REGULAR customer with at least one PAID order and an EMPTY cart. Use NORMAL ice for both cups (M plain 14.00 + L PEARL 19.00 = 33.00 subtotal, DUO -7.00, 26.00 paid).
+• Pre-open 5 browser tabs at 125–150% zoom in English: (1) :8088 shop, (2) :3000 Metabase dashboard, (3) pre-signed :8088/#/report, (4) ~2-min Plan B demo video, (5) CI backup video (only for Q&A). Close VS Code before presenting.
+• When showing Suggest a drink: check the small source label first. Only mention DeepSeek AI if the badge reads "AI pick from past paid orders"; if it reads "Based on past paid orders", say "This suggestion comes from Bob's past paid orders (history fallback)."
+• Keep speaking rate steady around 120 wpm so every speaker clears >= 1:00 and the team finishes by 4:45.
